@@ -1,5 +1,38 @@
 # Stripe fees deducted from the balance
 
+## `rights-v2` provider fees and `payments.process` decomposition
+
+Model a payment processor agreement (such as Stripe merchant acquiring) as a `rights-v2` contract
+with a `paymentFee` clause (`obligorRole: "processor"`, `holderRole: "merchant"` (`"self"`),
+`satisfactionTiming: "usage"`, `settlement: { timing: "on_activity", currency }`) and link the
+accepted contract (`providerContractId`) and `providerPartyId` on the settlement account via
+`accounts.register`.
+
+Declare the contract's fee schedule in `paymentFee`:
+- `rail` (`card`, `ach`, `fedwire`, `swift`, `onchain`, etc.), `direction` (`"in"` or `"out"`), `asset`
+- Base rail pricing: `fixedMinor`, `bps`, optional `minMinor` / `maxMinor`
+- Optional add-on components: `crossBorderBps`, `crossBorderFixedMinor`, `fxSpreadBps`,
+  `disputeFeeMinor`, `correspondentFeeMinor`, `networkGasMinor`
+- Optional rolling reserve: `reserveHoldbackBps`, `reserveReleaseDays`
+
+When recording a payment on that account with `payments.process` (supplying `payment`, `rail`,
+explicit `netAmount`, optional `feeFacts` such as `crossBorder: "1"`, `dispute: "1"`,
+`fxConverted: "1"`, `internationalAmount`, `railFeeMinor`, `crossBorderFeeMinor`, `fxSpreadMinor`,
+`disputeFeeMinor`, `correspondentFeeMinor`, `networkGasMinor`, `reserveHoldbackMinor`,
+`reserveReleaseMinor`, plus optional `referenceRate` and `executionRate` for mid-market FX
+comparison), Economico atomically:
+1. Books the primary payment and settles the customer/vendor claim at gross.
+2. Decomposes the provider cost across dedicated accounts: rail fee (`523010`, or `591010` for
+   Fedwire/SWIFT, `5915` for onchain), cross-border surcharge (`523020`), FX spread (`523030`),
+   dispute fee (`523040`), correspondent wire haircut (`591010`), and network gas (`5915`).
+3. Books rolling reserve holdbacks (`Dr 111510 [providerPartyId]`) and reserve releases
+   (`Cr 111510 [providerPartyId]`) while reconciling `gross - totalFee - reserveHoldback + reserveRelease == netAmount`
+   (or `+` for outgoing).
+4. Exposes `railCosts` (`byCurrency`, `totalFeeMinor`, `reserveHeldMinor`, `reserveReleasedMinor`,
+   `fxSpreadMinor`, and `components`) in `contracts {action: "overview", contract_id}`.
+
+## Stripe Billing, Invoicing, Tax & Radar balance deductions
+
 Stripe Billing, Invoicing, Tax and Radar fees can settle from the Stripe balance. A fee report
 and its balance transaction evidence the fee and deduction; a payout transfers remaining cash.
 
@@ -52,7 +85,8 @@ Fee granularity and cash cadence come from the evidence. For an unscheduled fee 
 `period: { from, through }` when the fee-report row has `activity_start_time` and
 `activity_end_time`; omit coverage only when the report supplies no period. When several rows
 share one deduction, use its explicit aggregate period if supplied, otherwise their common
-period when all agree. Every `contracts.record` phase of the obligation, including billing,
+period when all agree. Every phase of the obligation (using `contracts.record_v2` on `rights-v2`,
+or `contracts.record` on existing legacy adopted contracts), including billing,
 usage and recognition, must carry that **identical period**. Omit it on all phases only when
 coverage is absent from the evidence. Phase suffixes alone do not connect period-less service
 to a period bill. Keep conflicting row windows as evidence and raise attention for an aggregate

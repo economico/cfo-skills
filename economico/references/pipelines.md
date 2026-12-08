@@ -54,11 +54,10 @@ it was for is accepted. Fetch `customer-pipeline-to-contract` (`catalog {action:
 1. Record the prospect as a party as soon as there is a real conversation, with no `categories`:
    it is not a customer, vendor, investor or worker until an agreement or arrangement says so. The
    workspace party list groups uncategorised prospects by their open pipelines instead of under
-   "Other". Declare `partyCategories` on the template or contract (`{"customer": ["customer"]}`,
-   `{"vendor": ["vendor"]}`, `{"investor": ["investor"]}`) so accepting the agreement gives the
-   party its role automatically; use `parties.update` (keeping any existing categories) only for an
-   agreement recorded without it. A lost prospect keeps no category. Add the contact you will write
-   to with `parties.add_contact`.
+   "Other". When a `rights-v2` agreement closes, add the party's role via `parties.update`
+   (keeping any existing categories; legacy `priced-rights-v1` templates may instead declare
+   `partyCategories`). A lost prospect keeps no category. Add the contact you will write to with
+   `parties.add_contact`.
 2. `opportunities.open` with a stable `opportunityKey` (the founder's or their CRM's deal id when
    one exists), `pipelineKey`, `kind` `new`, the `currency`, `expectedValue` in minor units only
    when the founder or a proposal states it (`null` keeps it unknown), optional `expectedCloseOn`,
@@ -78,16 +77,19 @@ it was for is accepted. Fetch `customer-pipeline-to-contract` (`catalog {action:
      at a final price or investment amount that differs from the pursuit's initial `expectedValue`,
      call `opportunities.stage` with `expectedValue` set to the signed amount before accepting so
      won value in the pipeline equals what was signed.
-   - **Customer and vendor contracts:** create the draft contract (with `partyCategories` on the
-     template or contract so acceptance adds the role automatically) and `opportunities.link` it
-     (`contractId`, `contractDocumentId`; a historical activity-model contract also needs the
-     acceptance's `activityKey` and `occurrenceKey`). Accepting that contract marks the pursuit
-     won. `contracts.cancel` of the draft or offer marks it lost; `contracts.discard` and
+   - **Customer and vendor contracts:** create the draft `rights-v2` contract (`contracts.create`
+     inline or from a `templateDocumentId`), `opportunities.link` it (`contractId`,
+     `contractDocumentId`), and accept it (`contracts.accept`), updating the party's categories
+     (`customer` or `vendor`) via `parties.update` if needed. Accepting that contract marks the
+     pursuit won. `contracts.cancel` of the draft or offer marks it lost; `contracts.discard` and
      `contracts.void` leave it open, so link the replacement contract.
    - **Fundraising close (one motion):** update `expectedValue` if the check changed, link and
-     accept the contract (`partyCategories: {"investor": ["investor"]}`), and immediately record
-     the commitment (`contracts.record` on `exercise`). See [fundraise](../../fundraise/SKILL.md)
-     and `catalog {action: "recipe", name: "targets-fundraise"}`.
+     accept the `rights-v2` equity/governance or ACTUS debt/SAFE contract (`contracts.accept`
+     materializes share classes, equity issuances, governance terms, and ACTUS positions; use
+     `contracts.record_position` `disburse` for ACTUS loan/note disbursements, or
+     `contracts.record_governance` for governance actions; legacy `priced-rights-v1` recipes use
+     `contracts.record` on `exercise`), and ensure the party has `investor` via `parties.update`.
+     See [fundraise](../../fundraise/SKILL.md) and `catalog {action: "recipe", name: "targets-fundraise"}`.
    - **Hiring close (one motion):** on a pipeline whose `settlementKinds` includes
      `people_arrangement`, record both `people.record_arrangement` and `people.set_membership` in
      one sitting (linking explicitly with `opportunities.link` when a person has multiple open
@@ -96,9 +98,10 @@ it was for is accepted. Fetch `customer-pipeline-to-contract` (`catalog {action:
 5. A pursuit that dies without an agreement gets `opportunities.lose` with the founder's `reason`.
 6. A renewal or expansion is its own opportunity with `kind` `renewal` or `expansion` and the
    `predecessorContractId` of the agreement it extends, opened before the renewal is recorded.
-   A renewal of the same agreement is `contracts.renew` on that contract; link the renewed
-   version (`contractId` and the renewal's `documentId`). New scope on a new agreement links the
-   new contract. The predecessor's own acceptance never wins it.
+   For a `rights-v2` agreement, preview and amend with `contracts {action: "amend_preview"}` +
+   `contracts.amend_v2` (or create and link the new expansion contract); on legacy contracts, link
+   the renewed version (`contractId` and the renewal's `documentId` from `contracts.renew`). New
+   scope on a new agreement links the new contract. The predecessor's own acceptance never wins it.
 
 Every party, contact, stage change, label update and customer email is an event against the plan's
 allowance, like any other write: record a stage change when the pursuit moves, not on every

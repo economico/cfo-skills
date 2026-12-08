@@ -1,105 +1,100 @@
 # Modeling products and pricing
 
-A product plan is a reusable agreement template containing the rights a customer receives.
-A reusable price book precedes customer contracts and needs neither an activated billing
-integration nor an existing customer. Save complete source-backed plans as reusable templates
-before the first customer or checkout launch, rather than leaving them only in the brief.
-Set `definition.plan` in `templates.create`: `"on_sale"` for current offers and `"off_sale"`
-for explicitly future-launch, inactive, retired or superseded offers. An unmarked agreement
-template is not a saved price-book plan. An unavailable checkout alone does not retire a current offer.
-Disclose launch status in the brief; do not invent customers, sales or speculative prices. Model the rights before recording invoices or payments. A monthly platform access right can be
-billed in advance, earned over the month and paid later without becoming three activities.
+A product plan is a reusable `rights-v2` agreement template (`templates.create` with
+`model: "rights-v2"`, `parties` role bindings, and `clauses`) containing the rights and obligations
+a customer receives. A reusable price book precedes customer contracts and needs neither an
+activated billing integration nor an existing customer. Save complete source-backed plans as
+reusable templates before the first customer or checkout launch, rather than leaving them only in
+the brief. Keep launch status (`on_sale` vs. pre-launch/retired `off_sale`) explicit in the brief;
+do not invent customers, sales, or speculative prices. A monthly platform access clause can be
+billed in advance, recognized ratably over the month, and paid later without separate activity
+definitions.
 
-For pattern discovery, saved-right lookup, a combined workspace brief or a bespoke composition,
+For pattern discovery, saved-plan lookup, a combined workspace brief or a bespoke composition,
 start with [business model patterns](business-model-patterns.md). It distinguishes reusable plan
-setup from creating a client draft.
+setup (`templates.create`) from creating a bespoke client draft (`contracts.create` inline).
 
-## Identify rights and prices
+## Identify clauses, units, and settlements
 
-List what the party receives, the evidence, price treatment, billing timing and recognition
-basis. Separate access from measured overage when they are distinct rights. Keep included,
-free and promotional rights visible. Preserve the agreement's explicit treatment: `included`
-means supplied as part of that agreement, `free` means independently granted without charge,
-and `promotional` means an evidenced promotion. Zero money alone does not make these interchangeable. Mark incomplete pricing as unknown rather than inventing
-a rate or dropping the right. Two real rights may use identical posting shapes; do not merge
-them because their account codes match.
+List what the party receives, the evidence, pricing, settlement timing, satisfaction timing,
+tranche rules, and ledger mapping. Separate access from measured overage when they are distinct
+clauses. Keep included, free, and promotional offerings visible (for example, included/granted
+tranches with `origin: "included"` or `"granted"` and `settlement.timing: "none"`). Mark
+incomplete pricing as unknown in the brief rather than inventing a rate or dropping the clause.
+Two real clauses may use identical posting shapes; do not merge them because their account codes
+match.
 
-Use `model: "priced-rights-v1"` on activity and template definitions. An activity's `price`
-contains `treatment`, and for a priced right, a fixed/rate/tiered calculation and currency term.
-When the agreement establishes a party's relationship to the business, declare it in the
-template's `partyCategories` map: for example `{"counterparty": ["customer"]}` or
-`{"holder": ["founder", "employee"]}`, using the template's actual local roles and evidenced
-relationship. Acceptance adds these categories to the bound parties. An investor's SAFE uses
-`investor`; a vendor agreement uses `vendor`. Read the party after acceptance to verify its
-categories. Existing contracts keep their frozen declarations when a template is replaced.
-Agreed values live in `terms`; measured quantities live in `facts`. State quantity scaling in the
-right's description: for example, the consulting recipe uses integer millionths of an hour,
-so 1,000,000 measured units and `unitsPerPrice: 1000000` mean one hour at the stated rate.
-Keep the same scale in each phase and verify a sample quantity against the source price. Classification and payment
-method are not rights. Neither is a currency variant, invoice, acceptance or cancellation.
+Use `model: "rights-v2"` on `templates.create` and inline `contracts.create` definitions:
 
-- Fixed access: one service right with its agreed price, independent billing and recognition.
-- Usage: a service right with measured quantity and an evidenced rate/tier schedule. Record
-  usage, recognition and billing for the same obligation/period at their respective instants.
-- Per-seat access: price from evidenced seat quantity and rate. Use evidenced prospective
-  amendments at service/billing boundaries, preserving earlier terms and recorded obligations.
-  Consequence-bearing rights require explicit adjustment.
-- Annual prepayment: annual billing plus ratable recognition under the agreed service schedule.
-  Do not manufacture twelve posting activities or recognize the whole year when paid.
-- A period minimum is a bounded consequence of the period's rights, not another invented service.
-- Included/free rights retain their identity and explicit treatment even when priced at zero.
+- **`parties`:** Role bindings (`kind: "party"` with `"self"` participating in at least one role,
+  `party_set`, `holders_of`, `organ`, or `seat`). Set party categories (`customer`, `vendor`,
+  `investor`, `founder`, `employee`) via `parties.create` or `parties.update`.
+- **Each clause in `clauses`:**
+  - `clauseKey`, `name`, `obligorRole`, `holderRole` (`"self"` as obligor = obligation to deliver;
+    `"self"` as holder = entitlement to receive).
+  - `unit`: `{ unitKind, unitCode, decimals }` (`currency`, `usage`, `credit`, `right`, `share`,
+    `other`). Non-currency units open a Rights Sub-Ledger automatically. Keep quantity scaling
+    explicit: e.g. `decimals: 6` or `unitsPerPrice: "1000000"` for millionths of an hour.
+  - `satisfactionTiming`: `"ratable"`, `"usage"`, `"delivery"`, or `"milestone"`, with optional
+    `recognitionSchedule` (`startsAt`, `endsAt`, `everyMonths` / `everyDays`, `timing: "start" | "end"`,
+    `offsetDays`, `autoExecute`).
+  - `settlement`: `{ timing, currency, amountMinor?, rateMinor?, unitsPerPrice?, schedule?, dueDays?, splitLegs? }`
+    with `timing`: `"upfront"`, `"in_advance"`, `"in_arrears"`, `"on_activity"`, or `"none"`.
+    Declare `recurringValue: { interval: "monthly" | "yearly", amountMinor }` on fixed recurring
+    customer clauses so MRR/ARR reports reflect contractual run rate.
+  - `ledgerMapping`: `claimAccountCode`, `bridgeAccountCode`, `recognitionAccountCode`,
+    `breakageAccountCode`, `product`, `expenseFunction`, `taxCode`, `taxTreatment` (`"inclusive"` |
+    `"exclusive"`). Payment method and GL account are not separate clauses.
 
-For an evidenced included/free/promotional quantity, bind a capacity right to its native
-capacity ledger. `grant_capacity` specifies `capacityLedger`, `quantity` and `expiresAtTerm`;
-`consume_capacity` specifies that ledger, quantity and a typed `grantOccurrenceFact`. Record
-these as exercise consequences with service evidence and explicit consequence selection.
-`expire_capacity` is a period-close consequence with economic evidence. Check `activity_capacity`
-for each lot's free, consumed and expired quantities. For prepaid credits, bill once, settle independently, and grant using that billed obligation
-key. A priced capacity right declares usage recognition and usage revenue classification.
-Each measured consumption releases its share of the original invoice value, with exact final
-rounding; it never invoices or collects again. Expiry alone grants no breakage or refund
-authority. For included usage, declare `overageRight` on consumption and use `capacity_excess`
-pricing on that separate usage right. Record the full measured quantity once; the kernel
-freezes covered and excess units. Later usage, recognition and billing reference that consumption
-through its typed `consumptionFact` and use its occurrence ID as `obligationKey`. Never invent
-the excess quantity or record a second allowance draw just to bill it. Expired lots cover zero.
-Not every historical allowance/capacity workflow has a complete priced-right replacement yet.
-If the live catalog cannot execute a required economic consequence, retain the source and gap;
-do not imitate it with arbitrary postings or suppress the right to make a recipe pass.
+Common SaaS and usage shapes in `rights-v2`:
+
+- **Fixed access / annual prepayment:** `satisfactionTiming: "ratable"` with `recognitionSchedule`
+  and `settlement.timing: "in_advance"` (or `"upfront"`). `contracts.sweep_due` runs due billing
+  and ratable `2150` -> `4110` recognition slices without creating twelve separate definitions.
+- **Usage / metered:** `satisfactionTiming: "usage"`, `settlement: { timing: "in_arrears" | "on_activity", rateMinor, unitsPerPrice }`,
+  recorded via `contracts.record_v2` as usage occurs.
+- **Prepaid credits / retainers / expiring allowances (`tranche`):** Add `tranche` (`poolKey`,
+  `origin`: `"bought" | "granted" | "included" | "rollover"`, `faceUnits`, `coverageBps`,
+  `taxPosition`: `"reduces_tax_base" | "excludes_tax" | "includes_tax"`, `expiresAt`,
+  `terminalDisposition`: `"recognize_breakage" | "refund_claim" | "rollover" | "return_to_pool" | "lapse"`,
+  `rolloverCapUnits`, `drawOrder`). Operate the pool via `contracts.record_v2` (`grant`, `draw`,
+  `hold`, `release_hold`, `close`, `expire`, `reopen`) and `contracts.sweep_due` for scheduled
+  expiries. Dual-currency carrying values release via cumulative telescoping rounding so `2150`
+  drains to exact zero at close/expiry. For included usage + overage, pair an `origin: "included"`
+  tranche clause with an overage clause (`allowOverage` / metered draw).
+- **Mid-term price, seat, or clause changes:** Preview via `contracts {action: "amend_preview"}`
+  (`patch`: `updateClauses`, `addClauses`, `endClauses`, `removeClauseKeys`) and commit via
+  `contracts.amend_v2` with `expectedVersion` and `expectedPreviewHash`. Use
+  `contracts.reclassify_mapping` for prospective/bridge account changes without amending legal
+  terms.
 
 ## Reuse and identity
 
-A template follows an agreement boundary. Reuse across customers when their rights and timing
-are the same. A negotiated price belongs in per-right term overrides. Split an agreement only
-when evidence shows distinct agreements or materially different rights, not for different bank
-accounts, tax classifications or GL accounts. Preserve several agreements with one party where
-that is what the source shows.
+A template follows an agreement boundary. Reuse a `templates.create` plan across customers when
+their clauses and timing match; bind `templateDocumentId` in `contracts.create` and override
+`parties`, `startsAt`, `endsAt`, or `autoExecute`. For one-off negotiated terms, author an inline
+`rights-v2` `definition` directly in `contracts.create`. Split an agreement only when evidence
+shows distinct agreements or materially different rights, never for different bank accounts.
 
-Name keys for the rights (`access`, `api-use`, `hosting`), not for accounting stages (`bill`,
-`pay`, `accept`). A different spelling is not proof of a different right: explain its economic
-meaning from source evidence. Keep external product/price identifiers as provenance where the
-catalog supports them.
+Name `clauseKey` values for what the customer receives (`access`, `api_usage`, `onboarding`), not
+accounting stages (`bill`, `pay`, `accept`). Keep external product/price identifiers in brief notes
+and `product` SKU mappings.
 
 ## Build and prove
 
-1. Describe the live commands for the requested destination. Reuse/create immutable rights and
-   bind them in a reusable template, or directly in a bespoke draft contract's inline template.
-   For plan-only setup, read back the rights and plan and stop. For draft-only setup, read back
-   the contract and stop. Continue below only when recording an evidenced agreement and its
-   economics is also requested; date the contract at its actual agreement start.
-2. Accept through `contracts.accept`, with the current contract document ID and evidence.
-3. Record delivery/usage, billing and recognition against consistent obligation/period identity.
-   Give each phase a stable distinct source identity. Recognition never creates a second invoice.
-4. Read claims and use independent [payments](../../economico/references/payments.md). Test a different supported paying
-   account without changing the contract. Check exact balances and outstanding claim amounts.
-5. Compare the recorded economics with the source: what was received, owed, earned and paid,
-   including missing evidence. Do not declare success from a template's name or an empty model.
-
-The [vendor service examples](../../manage-vendors/references/vendor-contracts.md) and the validated recipes below are
-executable priced-right command sequences. Recipes still marked historical are not instructions
-for new agreements. A recipe's `steps` run in order; `{"$ref":"step.field"}` copies an actual
-prior result, including array paths such as `claim-read.claims.0.component`. Report `expect`
-values assert exact books, not just successful commands.
+1. Describe commands via `catalog` before calling them. Save reusable plans with
+   `templates.create` (`model: "rights-v2"`), or draft a bespoke contract inline with
+   `contracts.create`. For plan-only setup, read back the template (`subjects {action: "get", type: "template", id}`)
+   and stop. For draft-only setup, read back the contract (`contracts {action: "overview", contract_id}`)
+   and stop.
+2. When recording an evidenced agreement, date `contracts.create` at the actual `startsAt` and
+   accept through `contracts.accept` with `expectedDocumentId` and acceptance evidence.
+3. Run `contracts.sweep_due` up to the cutoff date (and `contracts.resume_flow` if a rate is missing)
+   and record tranche grants/draws/holds/closures with `contracts.record_v2`.
+4. Read `activity_claims` and settle claims with independent [payments](../../economico/references/payments.md).
+   Test a different supported paying account without changing the contract.
+5. Inspect `contracts {action: "overview", contract_id}`, `revenue_summary`, `saas_metrics`,
+   `balance_sheet`, and `income_statement`, comparing recorded totals with the source evidence.
 
 ## Publish a plan to the vendor catalog
 

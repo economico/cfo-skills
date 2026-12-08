@@ -18,14 +18,16 @@ before writing). For active fundraising pipelines and closing SAFEs or rounds, s
 2. **Financial accounts, cards & wallets:** Register checking/savings accounts, company cards,
    payment processors and watch-only crypto wallets with `accounts.register`, plus card statement
    settlement and opening balances.
-3. **Ownership & cap table:** Establish actual owners and units from formation documents (never
-   guessed from cash received): corporation founders' shares, single-member and multi-member LLC
-   units, project owners without issued units, cash contributions, capital distributions, owner
-   draws and year-end profit/loss allocations. Read `business {action: "get"}` for the legal form's
-   recommended ownership recipes and fetch each via `catalog {action: "recipe", name}`.
-
-Read [company setup](references/company-setup.md) before recording any legal identity, financial
-account or ownership fact.
+3. **Ownership, governance & financing:** Establish actual owners, units, and instruments from
+   formation documents (never guessed from cash received) using `rights-v2` `governance` clauses
+   (`share_class`, `equity_issuance`, `restricted_stock`, `option_pool`, `option_grant`,
+   `pro_rata_right`, `board_seat`, `protective_consent`, `compliance_duty`, `pto_accrual`) via
+   `contracts.create`, `contracts.accept`, `contracts.record_governance`, and
+   `contracts {action: "entitlements"}`, plus ACTUS `financial` clauses (`PAM`, `ANN`, `LAM`, `UMP`,
+   `CLM`, `BNDWR`, `BNDCP`, `CEG`, `CEC`, `FXOUT`, `RBF`) via `contracts.record_position` and
+   `contracts.sweep_due`. Legacy `priced-rights-v1` ownership recipes (`business {action: "get"}`)
+   remain supported for existing books. Read [company setup](references/company-setup.md) before
+   recording any legal identity, financial account, governance, or ownership fact.
 
 ## References and recipes
 

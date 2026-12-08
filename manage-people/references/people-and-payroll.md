@@ -114,7 +114,9 @@ is neither payroll expense nor evidence of money moving.
 - Use `payroll.reverse_statement` for an evidenced full or partial provider credit. It cancels unpaid
   debt and opens refund receivables for paid amounts, preserving the payments and negative
   original-period costs. Record an evidenced replacement under its own source ID if needed.
-  Once a refund is open, do not reverse the payment: settle or correct the refund claim.
+  Once a refund is open, do not reverse the payment. Record the provider's money back with an
+  incoming `payments.record` allocating the refund claim; for a bounced payment, post the `journal.post`
+  lines the refusal prints.
   For a partial credit, give explicit `costs` line amounts and `liabilities` original claim
   amounts with equal totals. Omit both to credit all remaining amounts. Successive credits
   retain original evidence and cannot over-credit. Do not invent a replacement invoice.

@@ -13,15 +13,17 @@ before writing). For wiring a product's backend code to Economico's API, use
 ## What this skill owns
 
 1. **Model what you sell:** Turn code, Stripe prices or pricing pages into reusable
-   `priced-rights-v1` rights and `templates.create` plans (`on_sale` and `off_sale`), keeping
-   included, free and promotional rights visible. Read
+   `rights-v2` templates via `templates.create` (`model: "rights-v2"`, `parties` role bindings,
+   declarative `clauses`), or author bespoke agreements inline with `contracts.create`, keeping
+   included, free and promotional offerings visible. Read
    [modeling products](references/modeling-products.md) and
    [business model patterns](references/business-model-patterns.md).
 2. **Tiered and metered pricing:** Map volume/graduated tiers, allowances, included usage + overage,
    and prepaid credit lots accurately. Read
    [Stripe tiered pricing](references/stripe-tiered-pricing.md).
 3. **Publish plans or patterns:** Preview and publish `on_sale` templates or patterns to the public
-   vendor catalog with `plan_publications` when the founder asks.
+   vendor catalog with `plan_publications` when the founder asks (update live agreements via
+   `contracts {action: "amend_preview"}` -> `contracts.amend_v2` or `contracts.reclassify_mapping`).
 4. **Review margins and unit economics:** Pair revenue from the books (`revenue_summary`,
    `saas_metrics`, `party_contract_values`) with cost-to-serve reads (`unit_economics`,
    `usage_cost`) and vendor utilization (see

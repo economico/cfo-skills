@@ -1,0 +1,3 @@
+interface:
+  display_name: "Contract schedules"
+  short_description: "Prorate customer deferrals, vendor prepaids, upgrades and cancellations as journals."

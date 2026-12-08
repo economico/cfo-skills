@@ -1,34 +1,63 @@
 # How Economico works
 
 Economico records contractual rights and their economic consequences separately from payments.
-An activity is a right a party gets under an agreement: access to software, measured API use,
-consulting work, a domain registration or an ownership subscription. The right carries its
-price and independent billing and recognition timing. A bank or card payment is a separate fact.
+Each `rights-v2` clause declares what a party receives or owes under an agreement — software
+access, metered API use, consulting hours, prepaid credits, a vendor service, corporate equity or
+governance, or a financial position — with independent recognition, settlement, tranche, and
+ledger-mapping rules. A bank or card payment is always a separate fact.
 
-Discover `activities.create`, `contracts.record` and `payments.record` through `catalog` before
-writing. These instructions use `model: "priced-rights-v1"`. If the connected deployment does
-not expose this model, report the capability gap; do not invent equivalent posting activities.
-Existing effect-based histories still replay, but their shapes are not the model for new work.
+Discover `contracts.create`, `templates.create`, `contracts.record_v2`, `contracts.sweep_due`,
+`contracts.amend_v2`, and `payments.record` through `catalog` before writing. These instructions
+use `model: "rights-v2"`. Older books with active `priced-rights-v1` agreements remain readable
+and settleable, and can transition onto `rights-v2` from an effective cutoff date via
+`contracts.succeed` without stranding open claims or credit lots.
 
 ## The pieces
 
-- **Activity:** one reusable right, its agreed terms, observed facts, price treatment and
-  economics. `activities.create` saves an immutable definition.
-- **Template:** the rights under one agreement, bound to party roles and ledger aliases.
-  Reuse it across equivalent agreements; a price-only difference is a term override.
-- **Contract:** the template bound to real parties, dates, terms and ledgers. Preserve the
-  actual agreement boundary: several agreements with the same party are valid.
-- **Lifecycle:** `contracts.accept`, `contracts.cancel` and `contracts.terminate` are evidenced
-  state changes. Do not define an acceptance or cancellation activity. A separately priced
-  exit right may produce economics on a transition; cancellation itself does not pay a refund.
-- **Economic occurrence:** `contracts.record` records a phase of a right for an identified
-  obligation or period. Billing, delivery/usage and recognition can happen at different times.
-- **Claim:** a named receivable or payable. Commercial billing produces a claim; investments,
-  owner funding and other obligations need not have a commercial invoice.
-- **Payment:** `payments.record` identifies money, its account, counterparty and claim
-  allocations. It contains no contract or activity input. Account ownership decides who funded it.
-- **Document:** immutable source bytes or a generated statement, with provenance to the command
-  and event. **Reports** derive balances and claims from the recorded facts.
+- **Template (optional, for reuse):** `templates.create` / `templates.replace` saves a reusable
+  `rights-v2` definition (`parties` role bindings and `clauses`). For one-off or custom deals,
+  inline the `definition` directly in `contracts.create` without saving a template or separate
+  activity definitions first.
+- **Contract:** `contracts.create` binds a `rights-v2` definition (or `templateDocumentId`) to
+  real parties (`party`, `party_set`, `holders_of`, `organ`, `seat` role bindings), `startsAt`,
+  optional `endsAt`, `autoExecute`, and contract-graph links (`governedByContractIds`,
+  `amendsContractIds`, `supplementsContractIds`). Currency ledgers and Rights Sub-Ledgers
+  (`unitKind`: `currency`, `usage`, `credit`, `right`, `share`, `other`) open automatically.
+- **Lifecycle:** `contracts.accept`, `contracts.cancel`, and `contracts.terminate` are evidenced
+  state changes. `contracts.accept` activates the contract and materializes any governance seats,
+  share classes, consent rules, or ACTUS financial positions. Cancellation or termination never
+  pays a refund by itself; open claims remain collectable or payable.
+- **Economic execution (`contracts.sweep_due`, `contracts.record_v2`, `contracts.resume_flow`):**
+  - `contracts.sweep_due` executes due `in_advance` / `in_arrears` billing claims, ratable
+    recognition/amortization slices, ACTUS accruals/coupons/redemptions, governance vesting ticks,
+    and tranche expirations in bounded time via the `next_due_at` cursor, halting cleanly with a
+    finding if an external FX or benchmark rate is missing; supply the evidenced rate and resume
+    with `contracts.resume_flow`.
+  - `contracts.record_v2` records tranche operations (`grant`, `draw`, `hold`, `release_hold`,
+    `close`, `expire`, `reopen`) with dual-currency telescoping carrying value and explicit
+    terminal dispositions (`recognize_breakage`, `refund_claim`, `rollover`, `return_to_pool`,
+    `lapse`).
+  - `contracts.record_position` and `contracts.record_governance` execute evidenced ACTUS
+    financial position events and corporate governance actions.
+- **Preview-locked amendments & reclassifications (`contracts {action: "amend_preview"}`,
+  `contracts.amend_v2`, `contracts.reclassify_mapping`):**
+  - Preview every amendment first with `contracts {action: "amend_preview"}` (supplying
+    `contract_id`, `effective_at`, and either `patch` or full replacement `definition`). Inspect
+    returned `blockers`, clause diffs, slice deltas, proposed claims, balanced debit/credit
+    postings, and `previewHash`. Commit with `contracts.amend_v2` passing `expectedVersion` and
+    `expectedPreviewHash`.
+  - Use `contracts.reclassify_mapping` to update a clause's accounting mapping (`recognitionAccountCode`,
+    `expenseFunction`, `bridgeAccountCode`, `product`, `taxCode`, `taxTreatment`) without a legal
+    contract amendment — recognition/function changes apply prospectively, while bridge changes
+    atomically transfer open tranche carrying balances.
+- **Claim:** a named receivable (`1120`) or payable (`2110`). Commercial billing produces a claim;
+  investments, owner funding, and ACTUS positions use their own dedicated accounts and claims.
+- **Payment:** `payments.record` (and `payments.process` when a payment provider fee applies)
+  identifies money, its registered account, counterparty, and claim allocations. It contains no
+  clause or pricing input; account ownership decides who funded it.
+- **Document & Reports:** immutable source bytes or generated statements, with provenance to the
+  command and event. **Reports** and `contracts {action: "overview"}` /
+  `contracts {action: "entitlements"}` derive live state, balances, and claims from recorded facts.
 
 ## The envelope
 
@@ -51,49 +80,54 @@ idempotency key. Reusing it with different input conflicts. Read a domain `no_ch
 before assuming `result` exists. `source_document_id`, when supported by the described command,
 links the source document. Money is a string of minor units; instants are UTC with `Z`.
 
-## Terms, facts and price
+## Clauses, settlements, tranches and mapping
 
-Terms state the agreement: price, rate, currency, dates, limits. Facts state what happened:
-delivered work, measured usage, or an identified claim/grant where that right requires one.
-A financial account is a payment input, never a right's pricing fact.
+Each `rights-v2` clause declares:
 
-Use `price.treatment` explicitly: `priced`, `included`, `free`, `promotional` or `unknown`.
-Included and free rights still exist. Unknown pricing is a gap, not zero and not permission to
-invent a formula. Fixed, rate and tiered calculations refer to integer terms or facts. For
-example a fixed price uses `calculation: {type: "fixed", amount: "term:price"}` and
-`currencyTerm: "currency"`. A rate needs its measured quantity, rate and units-per-price.
-
-Classification belongs in `economics.classification`: the monetary ledger, revenue category
-or expense account/function, product and applicable tax code. It does not create another right.
-Separate rights only when what the party receives differs, even if two rights post alike.
+- `clauseKey`, `name`, `obligorRole`, and `holderRole` (`"self"` on `obligorRole` makes it an
+  obligation; `"self"` on `holderRole` makes it an entitlement).
+- `unit`: `{ unitKind, unitCode, decimals }` (`currency`, `usage`, `credit`, `right`, `share`,
+  or `other`). Non-currency units open a dedicated Rights Sub-Ledger automatically.
+- `satisfactionTiming`: `"ratable"`, `"usage"`, `"delivery"`, or `"milestone"`, with optional
+  `recognitionSchedule` (`startsAt`, `endsAt`, `everyMonths` / `everyDays`, `timing: "start" | "end"`,
+  `offsetDays`, `autoExecute`).
+- `settlement`: `{ timing, currency, amountMinor?, rateMinor?, unitsPerPrice?, schedule?, dueDays?, splitLegs? }`
+  where `timing` is `"upfront"`, `"in_advance"`, `"in_arrears"`, `"on_activity"`, or `"none"`.
+- Optional `tranche` (`origin`, `faceUnits`, `coverageBps`, `taxPosition`, `expiresAt`,
+  `terminalDisposition`, `rolloverCapUnits`, `drawOrder`) for prepaid credits, retainers, or
+  grants; `financial` for ACTUS instruments; `paymentFee` for payment-rail fee decomposition;
+  `governance` for equity, options, seats, consents, duties, or PTO; and `recurringValue` for MRR/ARR.
+- `ledgerMapping`: semantic or numbered claim, bridge, recognition, and breakage accounts plus
+  `product`, `expenseFunction`, `taxCode`, and `taxTreatment`. Separate clauses when what the party
+  receives differs, even if two clauses post alike.
 
 ## Recording rules that matter
 
 1. Date `contracts.create` at the actual agreement start and accept with evidence of acceptance,
-   its current document ID and expected status. A source terms URL proves the terms' location,
-   not that someone accepted them; keep evidence of signup, signature or use as appropriate.
-2. Record a stable `obligationKey` for a one-off item or the same `period` for all phases of a
-   recurring obligation. Give each phase its own occurrence and source identity. Record phases
-   of one obligation in effective-time order (equal instants are allowed); collect older evidence
-   before recording a later phase.
-3. `delivery` or `usage` records fulfillment. `recognition` consumes that entitlement; it does
-   not bill. Ratable recognition needs evidenced elapsed coverage under the frozen schedule.
-4. `billing` records the commercial claim and optional `dueDate`. Advance billing stays deferred
-   or prepaid until earned/consumed. Recognition before billing accrues independently; later
-   billing clears the accrual rather than recording the income or expense twice.
-5. Payment settles the claim independently. Copy `claimId` and the full `component` from the
-   billing result's `claims`; read `activity_claims` for existing claims or remaining balances, not an activity name, invoice text or counterparty total. See
-   [payments](payments.md). Outstanding claims can still be settled after cancellation.
-6. Retain immutable evidence and retry identities. Never re-record old history to convert its
-   model. Payment correction uses reversal/unallocation; service correction uses
-   `contracts.reverse_economics`; a contract set up in error is voided with `contracts.void`
-   and rebuilt. Supported historical claims settle through independent
-   [payments](payments.md) without reissuing their invoices.
+   its current document ID and expected status. Set party categories (`customer`, `vendor`,
+   `investor`, `founder`, `employee`) via `parties.create` or `parties.update`. A source terms URL
+   proves the terms' location, not that someone accepted them; keep evidence of signup, signature
+   or use as appropriate.
+2. For scheduled billing, ratable recognition, or tranche expiry, run `contracts.sweep_due` up to
+   the evidenced cutoff date (and `contracts.resume_flow` if a missing rate halts a clause).
+   For usage, delivery, grants, draws, holds, or manual close/expiry, use `contracts.record_v2` with
+   distinct `sourceFactId` values and evidence in effective-time order.
+3. Advance billing stays deferred (`2150`) or prepaid (`1150`) until earned or consumed via
+   recognition or tranche draws. Recognition before billing accrues unbilled value (`1125` /
+   accrual); later billing clears it without recording income or expense twice.
+4. Payment settles the claim independently. Copy `claimId` and the full `component` from the
+   billing result's `claims` or `reports run activity_claims`, not a clause name or counterparty
+   total. See [payments](payments.md). Outstanding claims still settle after cancellation.
+5. Retain immutable evidence and retry identities. Never re-record old history to convert its
+   model: transition active `priced-rights-v1` agreements onto `rights-v2` with
+   `contracts.succeed`, amend `rights-v2` agreements via `contracts {action: "amend_preview"}` +
+   `contracts.amend_v2`, reclassify accounts with `contracts.reclassify_mapping`, reverse payments
+   with `payments.reverse` / `payments.unallocate`, or void an erroneous contract with
+   `contracts.void` and rebuild.
 
-Do not assume a declared schedule has executed itself. Read returned phase statements, claims
-and balances. The new model's forecast/scheduling surface is not yet equivalent to the historical
-one; do not promise an `activity_plan` forecast or automatic recognition without confirming the
-connected catalog's supported behavior and the recorded result.
+Do not assume an accepted schedule ran without calling `contracts.sweep_due` (unless
+`autoExecute` has already been swept through that cutoff). Inspect `contracts {action: "overview"}`
+to confirm `scheduleDue`, tranches, positions, mappings, and ledger lines.
 
 ## Preserve source identities
 
@@ -106,14 +140,16 @@ evidence; keep the actual agreement linked and identifiable among them.
 
 ## Reading back
 
-Use `subjects` to inspect the contract and `documents` for source and generated statement
-bytes, retaining the document IDs returned by phase commands. New economic phases are not
-listed under the historical `activity_occurrence` subject type. Follow actual footprint entries
-to their statement documents instead. `reports run activity_claims` returns commercial and
-noncommercial claim identities, original/outstanding amounts and their current components.
-`aging`, `income_statement` and `balance_sheet` prove what is owed, earned and held.
-`ledgers {action: "footprint", party_id}` shows the counterparty's actual postings, including
-unapplied funds. Read the live report schema; reports do not all accept the same parameters.
+Use `contracts {action: "overview", contract_id}` for a bounded live view of a `rights-v2`
+contract (clauses, resolved parties, tranches, ACTUS positions, ledger mappings, decomposed rail
+costs, governance terms/seats/consents, graph links, `scheduleDue`, and ledger summary lines) and
+`contracts {action: "entitlements", party_id}` for a party's equity, options, seats, cohorts,
+duties, PTO, and consent findings. Use `subjects` to inspect contracts and templates and
+`documents` for source and statement bytes. `reports run activity_claims` returns commercial and
+noncommercial claim identities, original/outstanding amounts, and current components. `aging`,
+`income_statement`, and `balance_sheet` prove what is owed, earned, and held.
+`ledgers {action: "footprint", party_id}` shows the counterparty's postings, including unapplied
+funds. Read the live report schema; reports do not all accept the same parameters.
 
 For evidenced financing, distributions and draws, follow [company setup](../../setup-company/references/company-setup.md).
 For currency succession, valued settlement, owner/card advances and refunds after
