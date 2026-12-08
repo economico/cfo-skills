@@ -47,22 +47,38 @@ notes about the raise to identify the instrument, stage and investor process:
    [conversation intake](../economico/references/conversation-intake.md) and
    [record evidence](../economico/references/record-evidence.md). Read
    [pipelines](../economico/references/pipelines.md).
-2. **Close a SAFE, note or round in one motion:**
+2. **Close a SAFE, note, loan, or priced equity round in one motion:**
    - Align `expectedValue` via `opportunities.stage` if the signed check size differs from the
      initial estimate so won pipeline value matches what was signed.
-   - Store the signed instrument via `documents.receive`, create the financing contract with
-     `partyCategories: {"investor": ["investor"]}`, link it with `opportunities.link`, and accept
-     with `contracts.accept` (which wins the pursuit and adds the `investor` role).
-   - Immediately record the `exercise` phase (`contracts.record`) for the evidenced commitment
-     (`financing_commitment` / SAFE purchase condition) — acceptance alone puts nothing on the cap
-     table or balance sheet.
+   - Store the signed instrument via `documents.receive`, create the `rights-v2` financing or
+     equity contract via `contracts.create` (setting `partyCategories: { investor: ["investor"] }`
+     on the contract or ensuring the investor party has `categories: ["investor"]` via
+     `parties.create` / `parties.update`), link it with `opportunities.link`, and accept with
+     `contracts.accept` (which wins the pursuit, applies `partyCategories`, and materializes any
+     `governance` share classes/issuances/seats/consents or ACTUS `financial` positions).
+   - **Priced equity rounds & governance (`rights-v2` `governance`):** declare `share_class`
+     (with `parValueMinor` or rational sub-cent `parValueNumerator`/`parValueDenominator`),
+     `equity_issuance`, `pro_rata_right`, `board_seat`, `protective_consent`, and `compliance_duty`
+     clauses; record post-close actions (`"appoint_seat"`, `"record_consent"`, `"snapshot_cohort"`,
+     `"declare_dividend"`, `"convert_shares"`, `"exercise_pro_rata"`, `"fulfill_duty"`) via
+     `contracts.record_governance` and inspect holdings/consents with
+     `contracts {action: "entitlements", party_id}` and `contracts {action: "overview", contract_id}`.
+   - **SAFEs, convertible notes, debt, lines of credit, guarantees & RBF (`rights-v2` `financial`):**
+     use ACTUS `financial` clauses (`PAM`, `ANN`, `LAM`, `UMP`, `CLM`, `BNDWR`, `BNDCP`, `CEG`,
+     `CEC`, `FXOUT`, `RBF`). For SAFEs use `BNDCP` with `valuationBasis` (`"post_money"` |
+     `"pre_money"`), `valuationCapMinor`, and optional `conversionDiscountBps` (posts to `2240`
+     and populates `cap_table.safes`). Record `"disburse"`, `"accrue"`, `"interest_payment"`,
+     `"redeem"`, `"draw_facility"`, `"repay_facility"`, `"reset_rate"`, `"convert_note"` (full
+     conversion by default, or partial conversion with `amountMinor`), and `"record_rbf_holdback"`
+     via `contracts.record_position`, and run `contracts.sweep_due` for scheduled accruals/coupons.
    - Record the bank wire separately via `payments.record` (`direction: "in"`) against the
-     identified receivable claim (`1120`) and component (preserving `2240` convertible financing
-     liability separately; never use claim ID alone).
+     identified investment/funding receivable claim and component (preserving `2240` convertible
+     financing or ACTUS debt accounts separately; never use claim ID alone).
 3. **Conversions, repayments and cap-table verification:** Follow
-   [company setup: financing commitments & SAFEs](../setup-company/references/company-setup.md#evidenced-convertible-financing-commitments)
-   for debt-to-equity conversions, repayments and `cap_table` verification, and track round targets
-   in [plan-and-track](../plan-and-track/SKILL.md).
+   [company setup: governance, equity & ACTUS instruments](../setup-company/references/company-setup.md#governance-equity-and-actus-financial-instruments-rights-v2)
+   (and [evidenced convertible financing commitments](../setup-company/references/company-setup.md#evidenced-convertible-financing-commitments)
+   for legacy recipes) for conversions, repayments, `contracts {action: "entitlements"}`, and
+   `cap_table` verification, and track round targets in [plan-and-track](../plan-and-track/SKILL.md).
 
 ## References and recipes
 

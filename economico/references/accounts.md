@@ -1,6 +1,7 @@
 # Choosing accounts
 
-Every business shares one code-owned chart. An effect pattern fixes the account pair; you choose
+Every business shares one code-owned chart. A `rights-v2` clause's `ledgerMapping` selects the
+accounts (claim, bridge, recognition, breakage, product, tax, and expense function); you choose
 only the revenue or expense leaf and, for expenses, the function. There is no chart-listing read:
 this page is the working subset. Codes remembered from older Economico material (5300 hosting,
 5400 inference, 6xxx operating expenses) have changed meaning or no longer exist; use these.
@@ -52,10 +53,13 @@ more than the account.
 | Bank fees | `5910` | Bank charges and fees | `general_and_administrative` |
 | Anything else | `5990` | Other operating expense | ask |
 
-Set both in the effect: `"expenseAccount": 5220, "expenseFunction": "cost_of_revenue"`. Without
-them the effect's `category` picks a default (`subscription` → 5310 general and administrative,
-`usage` → 5220 cost of revenue, `consulting` → 5140 cost of revenue, `services` → 5990 cost of
-revenue), which is rarely what a specific vendor needs.
+Set both in `ledgerMapping`: `recognitionAccountCode: 5220, expenseFunction: "cost_of_revenue"`
+(and `bridgeAccountCode: 1150` when prepaid). Without explicit `ledgerMapping`, `rights-v2`
+defaults obligations to `2110` payable / `1150` prepaid / `5990` other operating expense (or
+`1120` receivable / `2150` deferred / `4110` or `4120` for customer entitlements), which is rarely
+specific enough for vendor spend. Use `contracts.reclassify_mapping` to reclassify a clause's
+account or `expenseFunction` prospectively (or transfer open bridge balances) without amending
+legal contract terms.
 
 Classify by environment and purpose, not by vendor name: the same cloud bill can serve production
 (cost of revenue) and development (research and development); split it into two activities when
@@ -76,7 +80,8 @@ A company card is a vendor contract with its issuer. Register its account as `ki
 (on 2190), with `providerPartyId` and `providerContractId` naming the issuer and its active
 agreement. The issuer agreement can exist without processing-fee schedules.
 
-Set `paymentTerms` through `contracts.create` or `contracts.amend`: `payingAccountId` is the
+Set `paymentTerms` through `contracts.create` or `contracts.amend` (on legacy contracts) or
+`contracts.amend_v2`: `payingAccountId` is the
 registered account used by default; `statementClosingDay` and `paymentDueDay` are
 calendar days 1–31; set `autopay: true` only when that instruction is evidenced. Supply the full
 replacement block on amendment. These are contract terms, never fields on the card account.

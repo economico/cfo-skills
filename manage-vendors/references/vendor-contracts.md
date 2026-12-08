@@ -2,7 +2,10 @@
 
 Model what the company receives under each vendor agreement. A hosting service, API allowance
 or domain registration is a right; an invoice, bank payment or personal-card charge is not a
-separate right. Payment method must not change the vendor's agreement or price.
+separate right. Payment method must not change the vendor's agreement or price. For standalone
+functional-currency vendor prepaids and amortization schedules booked directly via `journal.post`
+(when no vendor catalog plan, metered usage reconciliation or `economic_claims` aging is needed),
+see [contract-schedules](../../contract-schedules/SKILL.md).
 
 Economico itself is the one vendor never to model: its plan is already a contract in the books,
 and its invoices arrive there by themselves. Do not record or import an Economico invoice; pay one
@@ -320,34 +323,38 @@ vendor catalog automatically.
 
 ## Model an agreement by hand
 
-Use one contract per real agreement, not one per vendor or receipt. Reuse a template when its
-rights and timing fit. Distinct agreements remain separate; several rights can share an expense
-classification. Keep the vendor's identity on the party and retain the evidence for every term.
+Use one `rights-v2` contract per real agreement (`contracts.create` inline, or `templates.create`
+when reused), not one per vendor or receipt. Distinct agreements remain separate; several clauses
+can share an expense classification. Keep the vendor's identity on the party (`categories: ["vendor"]`)
+and retain the evidence in `sourceDocumentIds`.
 
-Define activities with `model: "priced-rights-v1"`, their contractual names, terms/facts and
-explicit price treatment. Bind them in a template with the same model. A received service uses
-`economics.kind: "service"`, `direction: "receive"`, independent `billing` and `recognition`,
-and the expense account/function in `classification`. Choose those with [accounts](../../economico/references/accounts.md).
-Create the contract with its actual start date, vendor party and source documents, then use
-`contracts.accept` with the current document ID, expected draft status and acceptance evidence.
-Do not create an `accept` activity or add the founder as a vendor party to encode who paid.
+In `rights-v2`, a vendor clause sets `obligorRole` to the vendor role and `holderRole: "self"`,
+so the side is an entitlement to receive service (`2110` payable, `1150` prepaid bridge when
+ratable/tranche-backed, and your chosen `recognitionAccountCode` + `expenseFunction` in
+`ledgerMapping` — choose those with [accounts](../../economico/references/accounts.md)).
+Set `satisfactionTiming: "delivery"` (or `"usage"`) when the source requires recognition on
+completed service, and `"ratable"` with `recognitionSchedule` only when the agreement establishes
+continuous elapsed-time service. Create the contract at its actual `startsAt` and accept it with
+`contracts.accept` (`expectedDocumentId`, `expectedStatus: "draft"`, acceptance evidence). Do not
+add the founder as a vendor party to encode who paid.
 
-For a recurring vendor plan, declare `economics.billing.schedule` from the agreement's
-evidenced cadence: `everyMonths: 1` for monthly or `everyMonths: 12` for annual billing,
-with `startTerm` bound to the actual subscription start, `endTerm` only when an end date is
-known, and `timing: "start"` for advance billing or `timing: "end"` for arrears. Set
-`offsetDays` from the billing terms. Keep service recognition independent of billing; use
-elapsed-time recognition only when the agreement establishes continuous service. Explicit
-recognition on completed service uses `recognition.timing: "delivery"`, including completion
-at a month-end; monthly billing alone does not authorize `ratable` recognition. Fetch the
-`vendor-monthly-subscription` recipe (`catalog {action: "recipe", name: "vendor-monthly-subscription"}`) for an open-ended,
-USD 29 monthly plan. Vendor cadence belongs in the billing schedule; `recurringValue` is
-only for customer service rights and is refused on vendor rights. If the cadence or anchor
-is unknown, keep it as a gap and request the terms in the final message; one receipt is not a schedule.
-A month label on an invoice does not establish a calendar-month billing anchor. Preserve the
-actual invoice and payment dates; when no evidenced schedule fits them, use unscheduled billing
-for those observed facts and keep future cadence unresolved. An inferred future period must not
-make an already-issued, paid invoice disappear from the historical books.
+For recurring vendor plans, configure `settlement.schedule` (`everyMonths: 1` or `12`,
+`timing: "start"` for advance billing or `"end"` for arrears, optional `offsetDays`, `autoExecute`),
+then run `contracts.sweep_due` up to the cutoff date (and `contracts.resume_flow` if a missing FX
+rate halts a clause). For one-off bills, receipts, or prepaid credit grants/draws, use
+`contracts.record_v2` (`grant`, `draw`, `hold`, `release_hold`, `close`, `expire`, `reopen`) with
+the supplier invoice ID in `sourceFactId` and evidence. If the cadence or anchor is unknown, keep
+it as a gap and use unscheduled `settlement.timing: "on_activity"` for observed charges rather than
+guessing a future schedule.
+
+To change terms mid-term on a `rights-v2` contract, preview with `contracts {action: "amend_preview"}`
+(`patch`: `updateClauses`, `addClauses`, `endClauses`, `removeClauseKeys`) and commit with
+`contracts.amend_v2` passing `expectedVersion` and `expectedPreviewHash`. To fix an expense account
+or `expenseFunction` (or transfer open `1150` balances) without amending legal terms, use
+`contracts.reclassify_mapping`. To move an active legacy `priced-rights-v1` vendor contract onto
+`rights-v2`, use `contracts.succeed`. Fetch `vendor-monthly-subscription` (`catalog {action: "recipe", name: "vendor-monthly-subscription"}`)
+for a monthly subscription example, noting that legacy `priced-rights-v1` conventions apply only to
+existing V1 contracts.
 
 ## Record the economics, then the funding
 
@@ -377,6 +384,25 @@ obligation is refused; correct the whole obligation and all its bills explicitly
 `receipts.record` refuses replacement: use `contracts.record`, then record any new money moved
 with `payments.record`. Do not void the replacement contract to remove its bill.
 
+When a replacement bill is itself replaced, a payment, match or offset dated after that second
+replacement settles the newest bill, whenever it was recorded: the vendor refund it had left
+against the bill being replaced is returned, the whole amount moves on, and only what exceeds the
+newest bill that day is a vendor refund. This happens when every such refund against the bill being
+replaced comes from entries dated after the second replacement and none of it has been used. If a
+payment dated between the two replacements overpaid that bill, or an allocation or offset has used
+part of such a refund, the refunds stay where they are and the newest bill takes only what was
+applied: the net owed is right, and `payments.offset` settles an open refund against the newest
+bill. Replacing a bill that owes nothing does not move the refunds booked against it. Undoing one
+payment after its replacements does not resize the vendor refund another payment left.
+
+A payment dated before a replacement cannot be recorded against a bill once that bill's chain
+has been replaced past it. Record one found late with `payments.record` with no allocations, dated
+as the money moved, then `payments.allocate` it to the newest bill on that bill's date or later.
+
+A payment recorded before the replacements and dated between two of them can leave the newest bill
+showing too much payable beside a vendor refund of the same amount. The net owed is right;
+`payments.offset` between the two clears it.
+
 A payment stays in history and moves no cash: its settled value becomes a vendor credit and
 is applied to the replacement bill. A smaller replacement leaves excess credit as a receivable
 from the vendor; a larger one leaves only the difference payable. If its payment bounces,
@@ -384,16 +410,30 @@ from the vendor; a larger one leaves only the difference payable. If its payment
 Unused excess credit is consumed first, and successive replacements lead to the live bill.
 If the payment was matched later with `payments.allocate`, unapply that match with
 `payments.unallocate` before reversing the payment; unallocation reopens the live replacement.
-A payment or match dated after the replacement must be undone first: use `payments.unallocate`
-for a later match, or `payments.reverse` for an initial allocation. Fully undone later legs
-do not block replacement. Record or match the payment against the new bill at its evidenced date
-after the replacement succeeds.
-A foreign bill paid in the functional currency cannot be replaced at another booking rate:
-reverse that payment first, replace the bill, then record the evidenced payment against the
-replacement. A payment from an account in the bill's own currency remains supported.
-Usage periods changed after
-the original bill, or invoices that moved vendor credit lots, need their dependencies corrected
-first. Replacement requires schema 34. Ordinary reversal still uses `contracts.reverse_economics`.
+A payment, match or offset dated after the replacement moves to the replacement at its own date,
+and so does an undo of it, whether the undo is recorded before the bill is replaced or after. Where
+it is more than the replacement owes that day, the excess is a vendor refund on 1120 dated that day
+(all of it when the replacement owes nothing): receive it with `payments.record` or settle it
+against another bill from the vendor with `payments.offset`. An offset that stands on the
+replacement date carries onto the replacement with the rest of what settled the old bill. Where the
+replacement does not need all of it, the unused part goes back to the offset's own vendor refund on
+the replacement date, as if the offset had been made against the replacement. This happens when the
+bill the offset settles is replaced; replacing that replacement again carries the amount on as
+replacement credit. Undoing the offset, on
+a date before the replacement or after, reopens that refund in full, taking the amount from unused
+replacement credit first and then adding it to the replacement's payable.
+Undoing, after the bill has been replaced, a payment, match or offset dated after the replacement
+first takes back that excess vendor refund and adds the rest to the live replacement's payable; the
+cancelled bill stays closed. An undo takes the unused refund first and the rest off what
+the payment still holds on the replacement. It is refused only when those two fall short because an
+allocation or offset has used the refund: the refusal names the shortfall. Undo at least that much of
+the settlement (part of a match with `payments.unallocate`; an offset or payment whole), dated on or
+after the settlement, then date this undo on or after that and retry, keeping the original evidence. A foreign bill paid in
+the functional currency cannot be replaced at another booking rate: reverse that payment first,
+replace the bill, then record the evidenced payment against the replacement. A payment from an
+account in the bill's own currency remains supported. Usage periods changed after the original
+bill, or invoices that moved vendor credit lots, need their dependencies corrected first.
+Replacement requires schema 34. Ordinary reversal still uses `contracts.reverse_economics`.
 
 Identify the right and the obligation or service period. Record delivery/usage from source
 facts; record recognition when the service is consumed and billing when invoiced. Never date
@@ -425,7 +465,9 @@ does not consume the addition's prepaid balance. Do not bill it again when
 `change_quantity.bill` already recorded its bill. For rights billed at a true-up, such as
 GitLab and Notion, recognize the true-up window; recognition by `changeId` is refused.
 
-A paid receipt can use `receipts.record` for one new billing phase and its full same-time
+For a new `rights-v2` paid receipt, create/record the bill (`contracts.record_v2` or `contracts.sweep_due`)
+and settle it at the same instant with `payments.record`. On an existing legacy `priced-rights-v1`
+contract, a paid receipt can use `receipts.record` for one new billing phase and its full same-time
 payment. Otherwise record billing, read `activity_claims`, then use `payments.record` with the
 returned claim identity. See [payments](../../economico/references/payments.md) for account ownership, reimbursements,
 unapplied funds, transfers, provider fees and corrections.
@@ -544,20 +586,14 @@ page.
 
 1. Preserve the grant evidence with `documents.receive`, and read the amount, grant date, expiry and
    what it covers. Ask for a screenshot of the vendor's credits page when the email states no expiry.
-2. Adopt the vendor's plan if there is no contract yet. Then call `contracts.add_granted_credit` with
-   the rights it can pay. Leave out what the grant excludes, such as support or marketplace charges;
-   give `coverageBps` when it pays only a share of each charge. Metered and billed rights take one
-   call each, because they draw credit at different times; record any bill for cost already
-   recognized first.
-3. Record the grant with `contracts.record` on the new right: phase `exercise`, facts `face` and
-   `expiresAt`, with `effectiveAt` the grant date. A later tranche is another `exercise` when it
-   arrives; never record one that has not been released.
-4. Record usage as usual. Usage before the grant date stays an expense. When a grant is recorded
-   after its usage, reconcile the vendor's statement with its `credit` on each line, which draws the
-   lot and clears the accrual.
-5. Reconcile consumption with the vendor's statements, and tell the founder the balance left, its
-   expiry, and what each service costs without the credit. Record expiry when it comes (the `expire`
-   consequence on the right), which adds no expense.
+2. For a `rights-v2` vendor contract, add a tranche clause with `tranche.origin: "granted"`,
+   `faceUnits`, `coverageBps`, `expiresAt`, and `terminalDisposition: "lapse"` (or amend via
+   `contracts {action: "amend_preview"}` -> `contracts.amend_v2`), then record the grant with
+   `contracts.record_v2` (`operation: "grant"`, `effectiveAt` = grant date) and draw against it
+   with `operation: "draw"` (or `expire` at expiry). On an existing legacy adopted `priced-rights-v1`
+   plan, call `contracts.add_granted_credit` with the covered rights and `coverageBps`, then record
+   the grant with `contracts.record` (`phase: "exercise"`, facts `face` and `expiresAt`) and
+   reconcile statements with `credit` lines.
 
 Keep paid and granted lots distinct. Where the plan already has a pool, its draw order stands. A
 monthly included credit is recorded the same way, once a month. If a grant covers a right whose
@@ -664,16 +700,30 @@ The vendor page's **Pay from** uses this default for open bills and the actual p
 for settled bills. It stays empty when neither is recorded. This records instructions; it does
 not initiate a payment.
 
-A replacement refuses if an unreversed payment or later match dated after the replacement
-remains on the original claim, including a repayment after a bounce. Use `payments.unallocate`
-for a later match, or `payments.reverse` for an initial allocation,
-then record or match it against the replacement. Fully undone later payments and matches
-do not block replacement or contribute retained credit. The replacement result’s
-`remainingCredit` includes bounces already recorded in the command, even when their effective
-date follows the replacement. Source retries retain that outcome. If a replacement was itself
-credited with `refundSettled`, a bounce consumes its available refund credit; when a refund
-payment consumed that credit, undo that payment with `payments.unallocate` or `payments.reverse`
-first, then retry the original payment reversal.
+A payment, match or offset dated after the replacement moves to the replacement at its own date,
+and so does an undo of it, whether the undo is recorded before the bill is replaced or after. Where
+it is more than the replacement owes that day, the excess is a vendor refund on 1120 dated that day
+(all of it when the replacement owes nothing): receive it with `payments.record` or settle it
+against another bill from the vendor with `payments.offset`. An offset that stands on the
+replacement date carries onto the replacement with the rest of what settled the old bill. Where the
+replacement does not need all of it, the unused part goes back to the offset's own vendor refund on
+the replacement date, as if the offset had been made against the replacement. This happens when the
+bill the offset settles is replaced; replacing that replacement again carries the amount on as
+replacement credit. Undoing the offset, on
+a date before the replacement or after, reopens that refund in full, taking the amount from unused
+replacement credit first and then adding it to the replacement's payable.
+Undoing, after the bill has been replaced, a payment, match or offset dated after the replacement
+first takes back that excess vendor refund and adds the rest to the live replacement's payable; the
+cancelled bill stays closed. An undo takes the unused refund first and the rest off what
+the payment still holds on the replacement. It is refused only when those two fall short because an
+allocation or offset has used the refund: the refusal names the shortfall. Undo at least that much of
+the settlement (part of a match with `payments.unallocate`; an offset or payment whole), dated on or
+after the settlement, then date this undo on or after that and retry, keeping the original evidence. The replacement result’s
+`remainingCredit` includes bounces already recorded in the command, even when their effective date
+follows the replacement. Source retries retain that outcome. If a replacement was itself credited
+with `refundSettled`, a bounce consumes its available refund credit; when a refund payment consumed
+that credit, undo that payment with `payments.unallocate` or `payments.reverse` first, then retry
+the original payment reversal.
 
 For an initial refund-payment allocation, reverse the payment and record the actual cash refund
 again with no allocations before retrying the bounce. This retains real cash as unapplied vendor

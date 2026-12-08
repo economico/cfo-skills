@@ -1,8 +1,8 @@
 # Economico skills
 
-Economico is the ERP for ambitious founders and their agents.
+Economico is the custom ERP you build with your agent. An ERP shaped like your business, not your business bent to fit an ERP.
 
-Your own agents connect over MCP and run it: they record what you charge, what each customer agreed to, what they used and what it costs to serve them, as real double-entry books. Financial statements, cash, burn, runway and revenue all come from that one record. Ask what your burn is, then ask which customer, agreement or assumption changed it.
+Your agent connects over MCP, works out how your business makes and spends money, and keeps it in one record you own: what you charge, what each customer agreed to, what they used and what it costs to serve them, with a general ledger underneath. Financial statements, cash, burn, runway and revenue all come from that one record. Ask what your burn is, then ask which customer, agreement or assumption changed it.
 
 It is your own source of truth, beside your bank and your bookkeeper's tools; your agents can read those and tie them in. Try it on a demo company first. Free for a single founder, no card required.
 
@@ -36,6 +36,7 @@ host. Directory availability and rendering in each agent depend on that host's s
 | Skill | What it does |
 |---|---|
 | `economico` | Core foundation: connects Economico, runs first and later sessions, verifies and shows the books, and holds shared references (`payments`, `accounts`, `evidence`, `verify`, `pipelines`, `conversation-intake`). |
+| `contract-schedules` | Journal-first recurring SaaS deferrals, vendor prepaid amortization, mid-term upgrades and cancellations using stateless `bigint` proration. |
 | `manage-sales` | Sales pipeline, customer offers and contracts, billing, invoicing, reminders, collections and Stripe payouts. |
 | `product-economics` | Founder-facing pricing plans, reusable rights, patterns, tiered pricing, vendor-catalog publishing and unit economics. |
 | `integrate-product` | Developer-facing backend integration over REST or MCP for sign-ups, contracts, plan changes and live usage. |

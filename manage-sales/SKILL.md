@@ -40,16 +40,22 @@ vs quotes/invoices), and mailbox/notes to identify the sales motion:
    capture sales calls or proposals as context. Follow
    [pipelines](../economico/references/pipelines.md) and
    [conversation intake](../economico/references/conversation-intake.md).
-2. **Make an offer and sign:** Bind a reusable plan from the price book (see
-   [product-economics](../product-economics/SKILL.md)) or draft a bespoke contract, link it with
-   `opportunities.link`, align `expectedValue` to the signed amount if it changed, and accept with
-   `contracts.accept` (declaring `partyCategories: {"customer": ["customer"]}`). Read
+2. **Make an offer and sign:** Bind a reusable `rights-v2` plan from the price book (see
+   [product-economics](../product-economics/SKILL.md)) or draft an inline `rights-v2` contract
+   via `contracts.create`, link it with `opportunities.link`, align `expectedValue` to the signed
+   amount if it changed, accept with `contracts.accept`, and ensure the customer party has
+   `categories: ["customer"]` (`parties.create` / `parties.update`). Read
    [customer contracts](references/customer-contracts.md).
-3. **Bill, email and collect:** Record delivery/usage, recognition and billing independently,
-   email invoices and reminders when asked, and settle open claims through
+3. **Bill, email and collect:** Run `contracts.sweep_due` for scheduled billing and ratable
+   recognition (resuming any rate-halted clause with `contracts.resume_flow`), record usage,
+   delivery, grants, draws, holds, and terminal dispositions via `contracts.record_v2`, email
+   invoices and reminders when asked, and settle open claims through
    [payments](../economico/references/payments.md). For Stripe subscriptions, charges, fees and
    net payouts, read [explore Stripe](references/explore-stripe.md).
-4. **Renew, expand, set targets and measure:** Track renewals and expansions as linked opportunities
+4. **Amend, renew, expand, set targets and measure:** Preview mid-term changes with
+   `contracts {action: "amend_preview"}` and commit with `contracts.amend_v2` (or reclassify
+   accounts with `contracts.reclassify_mapping`); inspect live state with
+   `contracts {action: "overview"}`. Track renewals and expansions as linked opportunities
    (`predecessorContractId`), watch `contract_deadlines`, and review `party_contract_values`,
    `saas_metrics`, `aging` (`direction: "receivable"`) and `ledgers {action: "footprint", party_id}`.
    When setting up a sales motion, also recommend pairing it with live sales goals in

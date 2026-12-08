@@ -17,16 +17,20 @@ Economico invoice; pay one that is owed via [payments](../economico/references/p
    capture vendor calls or quotes with [conversation intake](../economico/references/conversation-intake.md).
    See [pipelines](../economico/references/pipelines.md).
 2. **Adopt or model the agreement:** Check the public vendor catalog first (`vendor_catalog` →
-   `contracts.adopt`) before modelling by hand. Read
+   `contracts.adopt`) before modeling by hand with an inline `rights-v2` `contracts.create`. Read
    [vendor contracts](references/vendor-contracts.md).
    - For GitHub Actions amount vs. metered minutes, read [GitHub Actions](references/github-actions.md).
-   - For Stripe Billing/Invoicing/Tax/Radar fees deducted from the Stripe balance, read
+   - For Stripe Billing/Invoicing/Tax/Radar fees deducted from the Stripe balance and `rights-v2`
+     `paymentFee` decomposition with `payments.process`, read
      [Stripe balance fees](references/stripe-balance-fees.md).
 3. **Record receipts, bills and payments:** Find receipts and invoices in email via
    [explore email](references/explore-email.md), classify expense accounts and functions via
-   [accounts](../economico/references/accounts.md), record bills/receipts against the vendor
-   contract, and settle open payables or founder reimbursements separately via
-   [payments](../economico/references/payments.md).
+   [accounts](../economico/references/accounts.md) (or update later with `contracts.reclassify_mapping`),
+   sweep scheduled bills/amortizations with `contracts.sweep_due`, record tranches/receipts with
+   `contracts.record_v2` (or `contracts.record` / `receipts.record` on legacy contracts), and settle
+   open payables or founder reimbursements separately via [payments](../economico/references/payments.md).
+   Preview mid-term changes with `contracts {action: "amend_preview"}` and commit with
+   `contracts.amend_v2`.
 4. **Track usage, spend budgets and cut waste:** Record seat and platform usage and run
    subscription reviews via [vendor usage](references/vendor-usage.md) (`vendor_utilization`,
    `aging` with `direction: "payable"`, `payment_routes`). Economico has no budget-approval

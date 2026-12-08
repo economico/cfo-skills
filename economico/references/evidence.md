@@ -54,12 +54,12 @@ mangled a `•` or an em dash.
 | Where | How |
 |---|---|
 | A contract's basis | `contracts.create` `sourceDocumentIds: ["<doc id>"]` |
-| Acceptance | `evidence.acceptance: [{ "kind": "signed_doc", "ref": "<doc id>" }]` |
-| Service delivered or received | `evidence.service: [{ "kind": "other", "ref": "<doc id>" }]` |
-| Money moved | `evidence.payment: [{ "kind": "stripe_object", "ref": "ch_…" }]` or `{ "kind": "other", "ref": "<doc id or bank line>" }` |
-| The recording's own source | the envelope's `source_document_id` on `contracts.record` |
+| Acceptance | `evidence.acceptance: [{ kind: "signed_doc", ref: "<doc id>" }]` |
+| Tranche, position, or governance recording | `evidence: [{ kind: "signed_doc", ref: "<doc id>" }]` on `contracts.record_v2`, `contracts.record_position`, `contracts.record_governance` |
+| Money moved | `evidence: [{ kind: "stripe_object", ref: "ch_…" }]` or `[{ kind: "other", ref: "<doc id or bank line>" }]` |
+| The recording's own source | the envelope's `source_document_id` on `contracts.record_v2` / `contracts.amend_v2` |
 
-Evidence kinds are `signed_doc`, `stripe_object`, `chain_tx`, `tap_message` and
+Evidence kinds are `signed_doc`, `stripe_object`, `chain_tx`, `tap_message`, `x402_receipt`, and
 `other`. Use the most specific that is true; a `ref` can be a document id, a provider object id,
 a transaction hash or a URL.
 

@@ -102,11 +102,13 @@ Claim reads retain the original `component`, `unitCode` and `original` amount wh
 
 ## Paid receipts
 
-`receipts.record` atomically combines one new commercial billing phase with its full payment at
-the same instant. Pass `billing` (the right, obligation, facts and billing evidence) and `payment`
-(the account and payment evidence, without allocations). It returns the economic statement and
-payment/funding claims. Delivery/recognition still require their own supported evidence and
-phases. For a bill already recorded, use `payments.record` against its existing claim instead.
+For new `rights-v2` paid receipts, record the contract (`contracts.create` + `contracts.accept`),
+record or sweep the billing claim (`contracts.record_v2` / `contracts.sweep_due`), and record the
+cash movement (`payments.record` or `payments.process`). On existing legacy `priced-rights-v1`
+contracts, `receipts.record` atomically combines one new commercial billing phase with its full
+payment at the same instant (`billing` and `payment` without allocations). Delivery/recognition
+still require their own supported evidence and phases. For a bill already recorded, use
+`payments.record` against its existing claim instead.
 
 Use the same idempotency key when retrying the receipt. Changing the key is not a retry strategy:
 source identity prevents duplicate billing/payment. A receipt is not evidence that an annual
@@ -114,16 +116,19 @@ service was fully consumed on the purchase date.
 
 ## Provider services
 
-A processor's fee is a priced service right under its own agreement. The account identifies the
-provider party and accepted agreement. Route terms select `rail`, `direction` and `asset`; the
-right's fixed/rate/tiered price determines the fee (a measured basis uses `grossAmount`).
+A processor's fee is a `paymentFee` clause on its `rights-v2` provider contract (or a legacy
+priced service right). The financial account identifies the `providerPartyId` and accepted
+`providerContractId`. Route terms select `rail`, `direction`, and `asset`.
 
-`payments.process` takes the independent `payment`, rail, explicit `netAmount`, and service
-evidence. It records provider usage, recognition, billing and separate fee settlement exactly
-once. A paid receipt may include the same terms in `processing`. Do not also record the fee by
-hand. Incoming net is gross minus fee; outgoing net is gross plus fee. Net is signed in the
-primary direction, so a fee larger than a tiny incoming payment gives negative net. Provider
-taxes and cross-currency fees are currently refused.
+`payments.process` takes the independent `payment`, `rail`, explicit `netAmount`, optional
+`feeFacts`, `referenceRate`, `executionRate`, and service `evidence`. For `rights-v2` provider
+agreements, it decomposes rail fees (`523010`, or `591010`/`5915` for wire/onchain), cross-border
+surcharges (`523020`), FX spread (`523030`), dispute fees (`523040`), correspondent wire haircuts
+(`591010`), network gas (`5915`), and rolling reserve holdbacks/releases (`111510` per provider
+party) in one atomic event, reconciling gross vs. `netAmount`. Incoming net is gross minus fees
+and reserve holdbacks plus reserve releases; outgoing net is gross plus fees. Net is signed in
+the primary direction, so a fee larger than a tiny incoming payment gives negative net. Provider
+fee taxes and cross-currency fees are currently refused. Do not also record the fee by hand.
 
 ## Correct a recorded mistake
 
@@ -133,7 +138,8 @@ taxes and cross-currency fees are currently refused.
   no cash moves. Reapply them to the correct claims.
 - `payments.unoffset` undoes a vendor refund offset by the `offsetId` that `payments.offset`
   returned. Its date must be on or after the offset's; both claims reopen on that date. A bill an
-  open offset settles cannot be replaced or voided until the offset is undone.
+  open offset settles can be replaced, carrying the offset onto the replacement; a contract whose
+  claims it settles cannot be voided until the offset is undone.
 - `payments.reverse` reverses a whole independent payment with correction evidence. It restores
   a payment's claims, or the live successor when its vendor bill was explicitly replaced;
   the original bill stays cancelled and unused excess vendor credit is consumed first. It
@@ -175,16 +181,30 @@ For a later `payments.allocate` match to an explicitly replaced vendor bill, use
 `payments.unallocate` before reversing the cash payment. Unallocation reopens the live
 replacement, leaves the original bill cancelled, and restores unapplied funds.
 
-A replacement refuses if an unreversed payment or later match dated after the replacement
-remains on the original claim, including a repayment after a bounce. Use `payments.unallocate`
-for a later match, or `payments.reverse` for an initial allocation,
-then record or match it against the replacement. Fully undone later payments and matches
-do not block replacement or contribute retained credit. The replacement result’s
-`remainingCredit` includes bounces already recorded in the command, even when their effective
-date follows the replacement. Source retries retain that outcome. If a replacement was itself
-credited with `refundSettled`, a bounce consumes its available refund credit; when a refund
-payment consumed that credit, undo that payment with `payments.unallocate` or `payments.reverse`
-first, then retry the original payment reversal.
+A payment, match or offset dated after the replacement moves to the replacement at its own date,
+and so does an undo of it, whether the undo is recorded before the bill is replaced or after. Where
+it is more than the replacement owes that day, the excess is a vendor refund on 1120 dated that day
+(all of it when the replacement owes nothing): receive it with `payments.record` or settle it
+against another bill from the vendor with `payments.offset`. An offset that stands on the
+replacement date carries onto the replacement with the rest of what settled the old bill. Where the
+replacement does not need all of it, the unused part goes back to the offset's own vendor refund on
+the replacement date, as if the offset had been made against the replacement. This happens when the
+bill the offset settles is replaced; replacing that replacement again carries the amount on as
+replacement credit. Undoing the offset, on
+a date before the replacement or after, reopens that refund in full, taking the amount from unused
+replacement credit first and then adding it to the replacement's payable.
+Undoing, after the bill has been replaced, a payment, match or offset dated after the replacement
+first takes back that excess vendor refund and adds the rest to the live replacement's payable; the
+cancelled bill stays closed. An undo takes the unused refund first and the rest off what
+the payment still holds on the replacement. It is refused only when those two fall short because an
+allocation or offset has used the refund: the refusal names the shortfall. Undo at least that much of
+the settlement (part of a match with `payments.unallocate`; an offset or payment whole), dated on or
+after the settlement, then date this undo on or after that and retry, keeping the original evidence. The replacement result’s
+`remainingCredit` includes bounces already recorded in the command, even when their effective date
+follows the replacement. Source retries retain that outcome. If a replacement was itself credited
+with `refundSettled`, a bounce consumes its available refund credit; when a refund payment consumed
+that credit, undo that payment with `payments.unallocate` or `payments.reverse` first, then retry
+the original payment reversal.
 
 For an initial refund-payment allocation, reverse the payment and record the actual cash refund
 again with no allocations before retrying the bounce. This retains real cash as unapplied vendor

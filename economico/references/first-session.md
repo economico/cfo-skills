@@ -133,28 +133,30 @@ session replays instead of duplicating.
    `business get` does not have them yet, evidenced by the formation document; financial accounts
    for each real bank account, card and wallet. See [company setup](../../setup-company/references/company-setup.md).
 2. **Ownership.** Establish the actual owners and units from formation documents or the founder,
-   never from cash received. Discover supported priced ownership rights and evidenced
-   authorization/subscription/vesting or conversion consequences. The ownership recipe links
-   returned by `business get` use priced rights and separate payments. Record unsupported ownership
-   families and missing quantities as explicit gaps. See [company setup](../../setup-company/references/company-setup.md#ownership).
-3. **Parties.** One per customer, vendor and founder. Stable ids from the source: `cus_<stripe id
-   or slug>`, `ven_<domain slug>`, `founder_<name>`.
+   never from cash received. Model equity, restricted stock, option pools/grants, board seats,
+   and protective consents with `rights-v2` `governance` clauses (or ACTUS `financial` clauses for
+   notes/loans) and `contracts.accept` / `contracts.record_governance` / `contracts.record_position`,
+   and verify with `contracts {action: "entitlements", party_id}` and `cap_table`. Legacy ownership
+   recipe links returned by `business get` remain supported for existing books. Record missing
+   quantities as explicit gaps. See [company setup](../../setup-company/references/company-setup.md#ownership).
+3. **Parties.** One per customer, vendor, investor, and founder, with explicit `categories`
+   (`customer`, `vendor`, `investor`, `founder`, `employee`). Stable ids from the source:
+   `cus_<stripe id or slug>`, `ven_<domain slug>`, `founder_<name>`.
 4. **Source documents.** Every order form, terms page, receipt and invoice you will cite, with
    `externalId` set to its source identity. See [evidence](evidence.md).
-5. **Rights and templates.** Save the source-backed price book with `templates.create`,
-   including prelaunch plans with `definition.plan: "off_sale"`. Read each saved template back and match its returned
-   ID, price and sale status to the brief before proceeding. Reuse a template across equivalent
-   agreements. Follow [modeling guidance](../../product-economics/references/modeling-products.md#recipes) for the command shape;
-   name rights by what the party receives and separate billing, recognition and payment.
-6. **Contracts.** Bind each real agreement at its actual start date, with source documents and
-   its party roles. Accept through `contracts.accept` with evidence. A wrongly dated unused
-   draft can be discarded and recreated; accepted history is preserved.
-7. **History** (if in scope). Record evidenced fulfillment, billing and recognition at their own
-   dates and against consistent obligation/period identities. Settle the resulting claims with
-   independent [payments](payments.md), not payment activities. Verify recorded phases instead
-   of assuming a timer has run. Supported historical claims and claims carried through currency
-   succession use the payment guide's explicit identities and amounts. Preserve and report
-   unsupported facts rather than re-recording existing history. See [customer contracts](../../manage-sales/references/customer-contracts.md).
+5. **Templates and contracts.** Save reusable plans with `templates.create` (`model: "rights-v2"`),
+   or pass inline `rights-v2` definitions directly to `contracts.create` at each agreement's
+   actual start date with `sourceDocumentIds` and resolved `parties`. Accept through
+   `contracts.accept` with evidence. A wrongly dated unused draft can be discarded and recreated;
+   accepted history is preserved. Follow
+   [modeling guidance](../../product-economics/references/modeling-products.md) for clause structure.
+6. **Scheduled flows, tranches and payments** (if history is in scope). Run `contracts.sweep_due`
+   up to the business cutoff date for due billing/recognition/vesting/expiry slices (resuming any
+   rate-halted clause via `contracts.resume_flow`). Record grants, usage/delivery draws, holds,
+   and terminal dispositions with `contracts.record_v2` at their own dates. Settle resulting
+   claims with independent [payments](payments.md). Verify with
+   `contracts {action: "overview", contract_id}`, claims, and ledger statements. See
+   [customer contracts](../../manage-sales/references/customer-contracts.md).
 
 
 Once the contracts are recorded, show them in a message: one table, not one view per command

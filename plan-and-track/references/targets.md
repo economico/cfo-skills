@@ -153,10 +153,11 @@ mechanics in [business system](../../economico/references/pipelines.md#the-pipel
   ["customer"]}`, `{"vendor": ["vendor"]}`, `{"investor": ["investor"]}`) so acceptance gives the
   party its role automatically; use `parties.update` (keeping existing categories) only for an
   agreement recorded without it.
-- **Fundraising close (one motion):** link and accept the SAFE or round contract (which wins the
-  pursuit and adds the `investor` role), and in the same sitting record the commitment
-  (`contracts.record` on the `exercise` phase, which puts it on the cap table — acceptance alone
-  records no obligation). Record the wire with `payments.record` once the bank shows it.
+- **Fundraising close (one motion):** link and accept the `rights-v2` equity/governance or ACTUS
+  financing contract (which wins the pursuit, materializes positions/equity, and adds the
+  `investor` role when updated via `parties.update`; for ACTUS loans/notes, record `disburse` via
+  `contracts.record_position`, or on legacy `priced-rights-v1` recipes record `contracts.record` on
+  `exercise`). Record the wire with `payments.record` once the bank shows it.
 - **Hiring close (one motion):** record `people.record_arrangement` (wins the hiring pursuit) and
   `people.set_membership` (makes the person count in "people in place") together in one sitting.
 

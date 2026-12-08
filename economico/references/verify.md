@@ -21,8 +21,10 @@ record and its evidence with the founder rather than silently changing the date.
 | Question | Read | Expect |
 |---|---|---|
 | Is every contract live? | `subjects {action: "list", type: "contract"}` | Customer and vendor contracts `active`; none left `draft` unless the founder is still negotiating |
-| Is the price book right? | `subjects {action: "list", type: "template", plan: "on_sale"}` | One template per purchasable plan in the brief |
-| Does actual service match the agreement? | Returned phase statement documents and `ledgers` footprint/statement reads | Evidenced delivery/usage and recognition match the requested period; no inferred fulfillment |
+| Is the price book right? | `subjects {action: "list", type: "template"}` | Saved reusable `rights-v2` templates (or legacy `plan: "on_sale"` templates) match the brief |
+| What is a contract's live state? | `contracts {action: "overview", contract_id}` | Clauses, resolved parties, tranches, ACTUS positions, ledger mappings, decomposed rail costs, governance terms/seats/consents, graph links, `scheduleDue`, and ledger lines |
+| What are a party's equity/seat/duty entitlements? | `contracts {action: "entitlements", party_id}` | Live share holdings, option grants, board/observer seats, cohort memberships, side-letter overrides, compliance duties, PTO balances, and protective-consent findings |
+| Does actual service match the agreement? | `contracts {action: "overview", contract_id}` and `ledgers` footprint/statement reads | Evidenced `contracts.sweep_due` / `contracts.record_v2` postings and tranche draws match the requested period; no inferred fulfillment |
 | What did the business earn and spend? | `reports run income_statement` with `from` and `until` | Revenue per account and expenses per nature and function match recorded occurrences |
 | Who owns the company? | `reports run cap_table`, and `capital_accounts` for an LLC, partnership or project | Every owner from the formation documents with their units; never empty for a company that has owners |
 | Where is the money? | `reports run balance_sheet` with `as_of` | Cash per account matches the bank and card statements at that date, where history was recorded |
@@ -42,13 +44,13 @@ record and its evidence with the founder rather than silently changing the date.
 | A question no report answers? | `report_sql {action: "query"}`, after `report_sql {action: "schema"}` | See "A question no report answers" below |
 | Is the history intact? | `events {action: "head"}` and, over REST, `POST /v1/events/verify` | Verification ok. While derived contract values are still catching up, `ok` is `false` with empty `diffs` and a `pending` list: the core state matched. A non-empty `diffs` is a real difference |
 
-Priced ownership vesting supports `activity_plan` and timers for its declared grant schedule;
-service forecast and automatic recognition/backfill remain limited. Recurring metrics and
-revenue summaries include supported priced services and actual independent settlements.
-Do not use an empty legacy occurrence list or zero legacy metric as proof that nothing happened.
-Retain returned statement IDs and compare claims and native actual postings against source
-truth. For unsupported ownership families or reports, disclose the gap instead of manufacturing
-records to populate a view. Existing historical books retain their historical read paths.
+`rights-v2` contracts drive scheduled billing, ratable recognition/amortization, tranche expirations,
+ACTUS accruals/coupons/redemptions, and equity/PTO vesting ticks via `contracts.sweep_due` (and
+`contracts.resume_flow` when a halted flow receives its missing FX or benchmark rate). Check
+`scheduleDue` in `contracts {action: "overview", contract_id}` to confirm `nextDueAt` and ensure no
+clause has a `haltedFindingId`. Recurring metrics and revenue summaries include supported
+contracts and actual independent settlements. Existing `priced-rights-v1` books retain their
+historical read paths and can transition onto `rights-v2` via `contracts.succeed`.
 
 ## Reading the numbers
 

@@ -2,8 +2,9 @@
 
 Business model patterns are composable pricing ideas for the company's offerings or a bespoke
 client contract. They come from the vendor catalog's `patterns` shelf; they are not records in
-the connected business. Use the business's `subjects` and `documents` reads to find saved rights and
-plans, then the existing activity, template and contract commands to save the agreed result.
+the connected business. Use the business's `subjects`, `documents`, and `contracts {action: "overview"}`
+reads to find saved templates and contracts, then `templates.create` or inline `contracts.create`
+(`model: "rights-v2"`) to save the agreed result.
 
 ## Find a pattern
 
@@ -44,27 +45,24 @@ Adapt definitions, never example amounts, parties, dates, evidence or transactio
 For tiered components or Stripe tiered Prices, read [Stripe tiered pricing](stripe-tiered-pricing.md)
 before mapping the schedule. Tier flat fees stay within their pricing component.
 
-## Find saved rights and plans
+## Find saved templates and contracts
 
 1. Verify the connection and target business using [connect](../../economico/references/connect.md). Call
    `subjects {action: "types"}` to learn supported filters.
-2. Read `subjects {action: "list", type: "activity"}` and
-   `subjects {action: "list", type: "template"}`. Follow each returned `nextCursor` with `after`
-   until exhausted. Do not restrict discovery to on-sale plans: an unmarked template may be
-   valid custom terms. There is no assumed name-search endpoint; match the returned definitions
-   locally by what is provided, pricing method, units, timing and evidence requirements.
-3. Read candidates with `subjects {action: "get", type: "activity", id}` or
-   `subjects {action: "get", type: "template", id}`. Inspect `state.definition`, status and
-   `state.documentId`. For each template binding, read its frozen `activityDocumentId` through
-   `documents {action: "get", id}`; the activity's latest version may differ from that binding.
-4. Compare economic meaning, direction, price treatment/calculation, units/scales, service,
-   billing and recognition timing, required terms/facts and ledger requirements. Customer
-   services use `economics.direction: "provide"`; a vendor cost or ownership right is not a
-   matching customer service. Names or matching account codes alone do not establish equivalence.
-   Reuse suitable immutable document versions; don't mutate a shared right to fit a new deal.
+2. Read `subjects {action: "list", type: "template"}` and
+   `subjects {action: "list", type: "contract"}`. Follow each returned `nextCursor` with `after`
+   until exhausted. Match the returned definitions locally by what is provided, pricing method,
+   units, settlement/recognition timing, and ledger mapping.
+3. Read candidates with `subjects {action: "get", type: "template", id}` or
+   `contracts {action: "overview", contract_id}`. Inspect `definition.clauses`, `obligorRole`,
+   `holderRole`, `unit`, `satisfactionTiming`, `settlement`, `tranche`, and `ledgerMapping`.
+   Customer-facing clauses set `obligorRole` to `"self"` and `holderRole` to the customer role;
+   vendor/cost clauses set `holderRole` to `"self"`. Reuse suitable immutable `templateDocumentId`
+   versions or adapt the clause list into a new template or inline contract; don't mutate a shared
+   plan for one bespoke deal.
 
-Discovery is complete when every requested component has a proposed reused document ID or a
-reason it needs a new definition, with missing terms and evidence listed. Preserve separate
+Discovery is complete when every requested component maps to a reused `templateDocumentId` or a
+`rights-v2` clause specification, with missing terms and evidence listed. Preserve separate
 agreements with the same client and several offerings in the same company.
 
 ## Resolve the selection
@@ -89,21 +87,20 @@ basis and evidence. [Modeling products](modeling-products.md) owns the definitio
 Describe each live command before use. Keep exact amounts and quantities in declared integer
 units and bind returned immutable document IDs, never pattern IDs or guessed IDs.
 
-**Reusable company plan.** Reuse/create the agreed rights with `activities.create`; compose a
-`priced-rights-v1` template with `templates.create`. Resolve whether it is on sale; don't infer
-that from creating it. To extend an existing plan, read that plan and create a new reusable
-plan with its suitable rights and the additions, preserving the original and existing customer
-contracts. Read back the saved activities and template. Stop here: no customer or contract is
-required to define the company's offerings.
+**Reusable company plan.** Compose the agreed `rights-v2` clauses and `parties` role bindings with
+`templates.create` (`model: "rights-v2"`). Track whether it is on sale in the brief; don't infer
+that from creating it. To revise a reusable plan, use `templates.replace` (or create a new
+template for a distinct offering), preserving existing customer contracts. Read back the saved
+template. Stop here: no customer or contract is required to define the company's offerings.
 
 **Bespoke client contract.** Follow [customer contracts](../../manage-sales/references/customer-contracts.md). Resolve the real
-client, agreement dates, source documents, per-right terms and native ledger bindings. Reuse a
-suitable template via `templateDocumentId`, or pass an inline template as `definition` to
-`contracts.create`—exactly one, never both. An inline template binds saved immutable activity
-document IDs; it does not require a saved reusable plan. Create/reuse only the rights needed.
-Read back the resulting draft with `subjects {action: "get", type: "contract", id}` and stop.
-Acceptance, billing, recognition and payments require their separate instructions and evidence;
-a request to prepare a contract does not authorize those steps.
+client, agreement dates, source documents, clauses, and ledger mappings. Reuse a suitable
+template via `templateDocumentId`, or pass an inline `rights-v2` `definition` directly to
+`contracts.create` — exactly one, never both. An inline `rights-v2` contract needs no pre-saved
+template or activity documents. Read back the resulting draft with
+`contracts {action: "overview", contract_id}` (or `subjects {action: "get", type: "contract", id}`)
+and stop. Acceptance, `contracts.sweep_due`, `contracts.record_v2`, and payments require their
+separate instructions and evidence; a request to prepare a draft does not authorize those steps.
 
 Show the resulting plan or draft contract, component names and IDs, what was reused, and any
 unresolved terms or evidence. Do not report an unsupported component as configured. Browsing or

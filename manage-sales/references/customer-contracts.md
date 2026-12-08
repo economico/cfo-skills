@@ -3,53 +3,61 @@
 A customer contract describes the rights the customer receives under one agreement. Its price,
 billing and recognition do not depend on which account collects the money. Follow
 [modeling products](../../product-economics/references/modeling-products.md) for the rights and template, and
-[payments](../../economico/references/payments.md) for collection and refunds.
+[payments](../../economico/references/payments.md) for collection and refunds. For fixed-term
+functional-currency SaaS deferrals, proration, upgrades or cancellations booked directly via
+`journal.post` (without metered usage, automated invoice email or `economic_claims` aging), see
+[contract-schedules](../../contract-schedules/SKILL.md).
 
 ## Prepare a bespoke draft
 
 For finding and composing setup fees, hours, retainers, access and other components, use
-[business model patterns](../../product-economics/references/business-model-patterns.md). A custom agreement is a contract, not a
-new record type. `contracts.create` accepts exactly one of a saved `templateDocumentId` or an
-inline `definition` using `priced-rights-v1`. The inline definition references saved activity
-document IDs and avoids creating a reusable plan solely for one client. Both paths require
-actual parties, resolved terms and ledger bindings, and create a draft.
+[business model patterns](../../product-economics/references/business-model-patterns.md). A custom
+agreement is a contract, not a new record type. `contracts.create` accepts exactly one of a saved
+`templateDocumentId` or an inline `definition` using `model: "rights-v2"`. An inline `rights-v2`
+definition declares `parties` (`RoleBinding` map with `"self"` participating) and `clauses`
+(`clauseKey`, `obligorRole`, `holderRole`, `unit`, `satisfactionTiming`, `settlement`, optional
+`recognitionSchedule`, `tranche`, `ledgerMapping`, `recurringValue`) directly — no separate
+activity definitions or reusable plan needed for a one-off client. Both paths create a draft.
 
-When asked only to prepare a draft, inspect and show its rights, terms and draft status, then
-stop. Do not infer acceptance or record billing, recognition or payments from that request.
+When asked only to prepare a draft, inspect and show its clauses, parties, and draft status, then
+stop. Do not infer acceptance or record billing, recognition, or payments from that request.
 
 ## Establish and accept
 
-Create/reuse the customer party and preserve the signed order form or evidenced checkout and
-accepted terms. Bind the template to that customer with their actual terms and ledger IDs.
-Several agreements with the same customer are valid. Date `contracts.create` at the agreement's
-start, not at today's backfill date. A wrongly dated unused draft can be discarded and recreated;
-accepted history is preserved.
+Create or reuse the customer party (`categories: ["customer"]`) and preserve the signed order form
+or evidenced checkout and accepted terms. Bind the template or inline `rights-v2` definition to
+that customer at the agreement's actual `startsAt` (not today's backfill date). Several agreements
+with the same customer are valid. A wrongly dated unused draft can be discarded (`contracts.discard`)
+and recreated; accepted history is preserved.
 
-Use `contracts.accept` with `contractId`, current `expectedDocumentId`, expected draft status,
-acceptance instant, stable source identity and acceptance evidence. Do not record an acceptance
-activity. Inspect the resulting contract's parties, rights, terms and status.
+Use `contracts.accept` with `contractId`, current `expectedDocumentId`, expected `"draft"` status,
+acceptance instant, stable `sourceFactId`, and acceptance evidence. Inspect the resulting contract
+with `contracts {action: "overview", contract_id}` or `subjects {action: "get", type: "contract", id}`.
 
 ## Record independently timed facts
 
-A provided service right uses `economics.direction: "provide"`. For one obligation or period:
+In `rights-v2`, a customer-facing clause has `obligorRole` bound to `"self"` and `holderRole` bound
+to the customer role (so its side is an obligation to deliver service):
 
-- Record `billing` when the charge is invoiced. Include the evidenced `dueDate` when known.
-  Advance billing creates a receivable and deferred value, not earned revenue.
-- Record `delivery` or `usage` from fulfillment evidence. Record `recognition` from that
-  entitlement or evidenced ratable coverage. Recognition before billing accrues unbilled value;
-  later billing clears it. Payment timing does not change revenue timing.
-- Read `activity_claims` and collect through `payments.record`, using the exact claim ID and
-  component. Partial collections leave an outstanding amount. Unknown matches remain explicit
-  unapplied company-bank/wallet funds and can be allocated later.
+- **Scheduled billing & ratable recognition (`contracts.sweep_due`):** Run `contracts.sweep_due`
+  through the evidenced cutoff instant to execute due `in_advance` / `in_arrears` billing claims,
+  ratable `2150` -> `4110` recognition slices, and `expiresAt` tranche dispositions. If a missing
+  external FX rate halts a clause, pass the evidenced rate to `contracts.resume_flow`.
+- **Tranche grants, usage, delivery & holds (`contracts.record_v2`):** Use `contracts.record_v2`
+  with `contractId`, `clauseKey`, `operation` (`grant`, `draw`, `hold`, `release_hold`, `close`,
+  `expire`, `reopen`), `sourceFactId`, and `evidence` for upfront/milestone grants, metered usage or
+  consulting hours drawn from a pool, holds, and terminal dispositions (`recognize_breakage`,
+  `refund_claim`, `rollover`, `return_to_pool`, `lapse`).
+- **Collection (`payments.record`):** Read `activity_claims` (or the command result's `claims`)
+  and collect through `payments.record` using the exact `claimId` and `component`. Partial
+  collections leave an outstanding balance; unknown matches stay unapplied until `payments.allocate`.
 
-Use the same right and obligation/period identity across the phases, with distinct source and
-occurrence keys. Backfill actual dates and prove each result; do not assume the historical timer
-or `activity_plan` has generated the new model's phases. Read actual occurrences and statements.
-
-For receipts, `receipts.record` may atomically create a new billing claim and fully settle it at
-that same instant. It does not prove delivery or accelerate recognition. Processor services
-belong to their own agreement; use supported provider processing orchestration once, never a
-second fee activity on the customer's contract.
+For new `rights-v2` paid receipts, record the contract, grant/bill via `contracts.record_v2` (or
+`contracts.sweep_due`), and settle immediately with `payments.record` (or `payments.process` when a
+payment provider fee applies). On existing legacy `priced-rights-v1` contracts, `receipts.record`
+may atomically create a new billing claim and settle it at that same instant. Processor services
+always belong to their own `paymentFee` provider agreement; never add a fee clause to the customer's
+contract.
 
 ## Number the invoice and hand it over
 
@@ -130,85 +138,51 @@ was paid since (it must have been open that day); do not invent one to show acti
 
 ## Refund terms before acceptance
 
-When the supplied agreement promises an unearned-service refund, declare that consequence
-in the template **before creating and accepting the contract**. Acceptance freezes the terms;
-`contracts.cancel` does not infer a refund from a source document or a free-text explanation.
-For an evidenced, untaxed unearned amount, the template consequence has this shape (use the
-actual right key and monetary alias):
-
-```json
-{
-  "key": "unearned-refund",
-  "trigger": { "type": "transition", "action": "cancel" },
-  "sourceRights": ["access"],
-  "evidence": ["acceptance"],
-  "rule": { "type": "refund_unearned", "amount": "fact:unearned_refund", "monetaryLedger": "money" }
-}
-```
-
-Declare `unearned_refund` as an integer monetary fact on that right. At cancellation, supply
-its evidenced amount in that right's facts and the required acceptance evidence. Inspect the
-resulting refund claim before allocating the separate outgoing payment to it. For taxed refunds
-use the bill-linked refund rules in [vendor contracts](../../manage-vendors/references/vendor-contracts.md); do not substitute
-a bare untaxed amount. Missing terms on an already accepted agreement are a real modeling gap,
-not grounds to invent a journal or declare an unapplied payment settled.
+When the agreed contract promises an unearned-service refund on termination or tranche expiry,
+declare that rule before acceptance (in `rights-v2`, set `tranche.terminalDisposition: "refund_claim"`
+for unused tranche balances, or preview/commit an amendment with `contracts {action: "amend_preview"}`
+-> `contracts.amend_v2` for mid-term reductions). `contracts.cancel` or `contracts.terminate` does
+not invent a refund from a free-text note. For legacy `priced-rights-v1` agreements with a
+`refund_unearned` consequence, supply the evidenced `unearned_refund` fact at cancellation and
+inspect the resulting refund claim before allocating the outgoing payment.
 
 ## Changes, cancellation and proof
 
-For a right declaring `economics.quantity`, use `contracts.change_quantity` with the new absolute
-count, expected count, change instant and service evidence. Its declared proration and decrease
-rules determine the charge or credit; an optional evidenced bill records the charge in the same
-transaction. This also applies to quantity changes at a period boundary.
+For `rights-v2` mid-term upgrades, downgrades, seat additions, new clauses, or early clause endings:
 
-Use `contracts.amend` for other evidenced prospective service-term changes, such as price or a
-seat quantity without an `economics.quantity` declaration. Supply the current document ID, effective instant, changed right terms and acceptance
-evidence. Scheduled changes must land at exact billing and service boundaries; existing
-obligations, calendars, currency and consequence-bearing rights require explicit adjustment
-semantics. The new dated version preserves the same right identity and earlier prices. A changed
-right needs the agreement’s actual new definition and evidence, not a price-only amendment.
-The `customer-per-seat-subscription` recipe (`catalog {action: "recipe", name: "customer-per-seat-subscription"}`) proves July service
-recorded after an August amendment still uses July’s price. A period is priced by the version in
-force when it began, so July billed in arrears on August 1 keeps July’s price even when the
-amendment takes effect on August 1.
+1. **Preview first:** Call `contracts {action: "amend_preview"}` with `contract_id`, `effective_at`,
+   optional `expected_version`, and `patch` (`updateClauses`, `addClauses`, `endClauses`,
+   `removeClauseKeys` — or a full replacement `definition`). Inspect any `blockers` (such as
+   `missing_exchange_rate`), clause diffs, slice deltas, proposed claims, balanced debit/credit
+   postings, net account impact, and `previewHash`.
+2. **Commit with lock:** Call `contracts.amend_v2` with the same `patch`/`definition`,
+   `expectedVersion`, `expectedPreviewHash`, `sourceFactId`, and `evidence` (plus
+   `closedPeriodCorrection: "revenue" | "equity"` or `exchangeRate` when needed). `amend_v2`
+   computes `Target - Booked` deltas cleanly across elapsed and straddling periods without
+   rewriting history.
+3. **Reclassify accounts without amending terms:** Use `contracts.reclassify_mapping` to change
+   `recognitionAccountCode`, `expenseFunction`, `product`, `taxCode`, or `bridgeAccountCode`
+   (which atomically transfers open tranche balances).
+4. **Transition legacy contracts:** Use `contracts.succeed` to continue an active
+   `priced-rights-v1` contract onto `rights-v2` from an effective cutoff date while keeping open
+   v1 claims settleable and carrying open credit lots forward into tranches.
 
-`contracts.cancel` or `contracts.terminate` records the evidenced lifecycle decision and any
-supported consequences. Outstanding receivables remain collectable. An evidenced refund
-obligation is separate from its later outgoing payment. Do not infer either the refund amount
-or its payment from cancellation alone.
+For legacy `priced-rights-v1` agreements still on V1, `contracts.change_quantity` handles
+quantity-declared rights and `contracts.amend` handles prospective boundary changes; factual
+service corrections use `contracts.reverse_economics`, and erroneous contracts are voided with
+`contracts.void` and rebuilt.
 
-For a factual service correction, use `contracts.reverse_economics` with the original
-occurrence and correction evidence, then record replacement phases with fresh source identities.
-Preserve the source's effective date; a date alone does not authorize inventing an intraday time.
-When a time is required but absent, use the start of that date and state the convention. Keep an
-explicitly supplied instant unchanged. Read the [service correction boundaries](../../manage-vendors/references/vendor-contracts.md)
-before reversing dependent or already settled obligations. When the whole contract was set up
-wrongly, void and rebuild it instead: see
-[void a contract set up in error](../../manage-vendors/references/vendor-contracts.md#void-a-contract-set-up-in-error).
+`contracts.cancel` or `contracts.terminate` records the evidenced lifecycle decision. Outstanding
+receivables remain collectable, and refunds require an explicit refund claim and separate outgoing
+payment.
 
-Show the founder the accepted agreement, commercial claim balances/aging, recognized revenue,
-deferred/unbilled balances and actual collections. Keep unsupported corrections, historical
-claim adapters and currency-succession cases visible; do not invent an invoice or payment to
-make a balance disappear. The `customer-monthly-subscription` recipe is validated
-with one access right, separate collection and ratable recognition. The `customer-annual-prepaid` recipe uses equal monthly recognition
-from its yearly price. Other older customer recipes remain historical fixtures until their replacements are validated.
+For recurring revenue metrics (`saas_metrics`, `monthly_metrics`), declare `recurringValue: { interval: "monthly" | "yearly", amountMinor }`
+on fixed recurring `rights-v2` clauses so MRR/ARR reflects contractual recurring value rather than
+observed one-off usage.
 
-
-For a fixed recurring service, declare `recurringValue` with the monthly/yearly interval and
-start/end date term names. The report uses the same contractual price as billing, including
-static seat quantities. For a right declaring `economics.quantity`, MRR reads the dated count in
-force at its cutoff, clamped to the declared minimum. Do not declare observed usage as fixed MRR
-or invent an amount for an unknown price. Prove month-end MRR/ARR as well as revenue and collection; cancellation changes
-later run rate while preserving earlier snapshots.
-
-For equal calendar-period recognition, set `economics.recognition.allocation: "equal_periods"`
-on ratable recognition. Its service periods must exactly partition each billing period.
-Omitting this declaration allocates by elapsed time; use the agreement’s stated basis.
-
-Term changes are also refused for rights with existing unscheduled obligations; preserve their
-original terms until an explicit adjustment path can carry each unfinished obligation safely.
-
-The `customer-consulting-hourly-milestone` recipe (`catalog {action: "recipe", name: "customer-consulting-hourly-milestone"}`) keeps measured hours
-and the fixed milestone as two rights. Recognize accepted work, bill the same obligation and
-collect its identified claim independently. `revenue_summary` reconciles billed amounts,
-attributed collections and earned revenue; unmatched independent receipts are excluded until
-assigned to customer claims. Matching preserves the original cash date.
+Show the founder the accepted agreement (`contracts {action: "overview"}`), commercial claim
+balances/aging, recognized revenue, deferred/unbilled balances, and actual collections.
+Validate customer workflows against `customer-monthly-subscription`, `customer-annual-prepaid`,
+`customer-per-seat-subscription`, and `customer-consulting-hourly-milestone` (`catalog {action: "recipe", name}`),
+remembering that older `priced-rights-v1` recipes are historical fixtures for pre-V2 books while
+new work authors `rights-v2`.

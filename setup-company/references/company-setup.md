@@ -228,13 +228,99 @@ themselves with the Owner preset; never try to work around it.
 
 ## Ownership
 
-The corporation, LLC/member and project-owner recipes below use priced rights. Discover the
-supported ownership right and evidenced authorization, subscription, vesting or claim-conversion
-consequence in the live catalog. Record capital rights separately from independent funding;
-reimbursement needs only its identified owner claim. If the required ownership family cannot
-be represented, preserve the documents and report the gap rather than inventing an invoice or
-silently changing the agreement. The profile and financial-account procedures above remain
-current.
+Use `rights-v2` `governance` and ACTUS `financial` clauses for all corporate charters, founder
+restricted stock, option pools and grants, board seats, protective-consent rules, investor rounds,
+LLC/project `capital_account` tracking, and debt/convertible/SAFE/RBF instruments. All nine ownership
+recipes (`corporation-founders`, `single-member-llc`, `llc-members`, `project-owner`,
+`owner-cash-contribution`, `capital-distribution`, `safe`, `financing-commitment`,
+`financing-conversion-repayment`) use `rights-v2`. Never invent share counts, par values, or
+financing terms from cash received; preserve missing facts as gaps.
+
+### Governance, equity and ACTUS financial instruments (`rights-v2`)
+
+**Corporate equity & governance (`governance` clauses):**
+- **Share classes & issuances:** Model authorized classes on `share_class` (`unit: { unitKind: "share", unitCode, decimals: 0 }`,
+  `authorizedUnits`, `parValueMinor` or rational sub-cent par `parValueNumerator`/`parValueDenominator`
+  such as `"1"`/`"100"` for `$0.0001/share`, `votesPerShareNum`/`votesPerShareDen`,
+  `convertsToUnitCode`, `conversionNum`/`conversionDen`, `liquidationSeniority`,
+  `liquidationMultipleBps`, `participating`, `participationCapBps`, `conversionReserveUnits`). Issue
+  shares via `equity_issuance` (`subscriptions: [{ partyId, units, amountMinor }]`),
+  `restricted_stock` (`grantType: "restricted_stock"`, `grantUnits`, `cliffMonths`, `vestingMonths`,
+  `requires83bElection`, `purchasePricePerUnitMinor`), and `option_pool` / `option_grant` (`poolUnits`,
+  `grantType`: `ISO` | `NSO` | `RSU` | `restricted_stock`, `grantUnits`, `exercisePriceMinor`,
+  `fairValuePerUnitMinor`, `cliffMonths`, `vestingMonths`, `postTerminationExerciseDays`).
+- **Shareless & LLC/project capital accounts (`capital_account`):** Model owner/member capital
+  without inventing share units using `governance: { kind: "capital_account", capitalAccountCode, currency }`
+  (`capitalAccountCode` `3120` or `3100`; `unit` must not be `unitKind: "share"`). Record capital
+  events via `contracts.record_governance` with `holderPartyId` and `action`:
+  - `"contribute_capital"` (`amountMinor`) — credits capital and creates an `"investment"` receivable
+    claim for independent `payments.record`.
+  - `"distribute_capital"` (`amountMinor`) — debits capital and creates a `"distribution"` payable
+    claim for independent `payments.record`.
+  - `"draw_capital"` (`amountMinor`) — debits `3300` owner draws and creates a `"distribution"`
+    payable claim.
+  - `"allocate_profit"` (`amountMinor`, `allocationKind`: `"profit"` | `"loss"`) — moves retained
+    earnings (`3200`) to/from the holder's capital account.
+  - `"close_draws"` (optional `amountMinor`) — closes `3300` draws into the holder's capital account.
+  - `"convert_claim_to_capital"` (`claimId`, optional `amountMinor`) — settles an open owner/vendor
+    payable claim directly into the holder's capital account without moving cash.
+- **Board seats, protective consents, pro rata & duties:** Model `board_seat` (`seatKey`,
+  `seatKind`: `director` | `observer`, `votingWeight`, `electorRoleKey`, `appointeePartyId`),
+  `protective_consent` (`actionKind`: `charter_amendment` | `authorize_senior_stock` | `incur_debt` |
+  `option_pool_increase` | `dividend_declaration` | `equity_issuance` | `board_size_change` |
+  `sale_of_company`, `thresholdBps`, `approverRoleKey`, `minAmountMinor`, `enforcement`:
+  `finding` | `hard_gate`), `pro_rata_right` (`proRataMultipleBps`, `mfn`), `compliance_duty`
+  (`dutyCode`, `dueWithinDays`, `dutyCadence`), and `pto_accrual` (`accrualHoursPerPeriod`,
+  `hourlyRateMinor`, `maxCarryoverHours`, `accrualCadence`).
+- **Link contracts & party roles:** Declare `governedByContractIds`, `amendsContractIds`, or
+  `supplementsContractIds` on `contracts.create` (e.g., an investor side letter supplementing a
+  charter/round contract) and bind dynamic roles via `holders_of`, `organ` (`board` | `shareholders`),
+  or `seat`. Set `definition.partyCategories` on `contracts.create` (e.g., `{ founder: ["founder"] }`,
+  `{ investor: ["investor"] }`) so `contracts.accept` automatically applies those categories to the
+  resolved non-self parties.
+- **Materialize & execute:** `contracts.accept` materializes share classes, issuances, seats,
+  consent rules, and `partyCategories`. Run `contracts.sweep_due` for scheduled restricted-stock/option
+  vesting, post-termination option expiries, and PTO accruals (and `activity_plan` to preview
+  scheduled flows). Record explicit governance events with `contracts.record_governance`:
+  `"appoint_seat"`, `"vacate_seat"`, `"retire_seat"`, `"record_consent"`, `"snapshot_cohort"`,
+  `"declare_dividend"`, `"exercise_option"`, `"forfeit_option"`, `"terminate_holder"`,
+  `"convert_shares"`, `"repurchase_shares"`, `"fulfill_duty"`, `"use_pto"`, `"exercise_pro_rata"`,
+  `"contribute_capital"`, `"distribute_capital"`, `"draw_capital"`, `"allocate_profit"`,
+  `"close_draws"`, and `"convert_claim_to_capital"`.
+- **Inspect holdings & entitlements:** Call `contracts {action: "entitlements", party_id}` to
+  resolve a party's live shares, options, board/observer seats, dynamic class cohorts, side-letter
+  overrides, compliance duties, PTO balances, and protective-consent findings, and
+  `contracts {action: "overview", contract_id}` for contract-level state.
+
+**ACTUS financial contracts (`financial` clauses):**
+- Model debt, bonds, lines of credit, guarantees, FX forwards, SAFEs, convertible notes, and
+  revenue-based financing on `rights-v2` clauses with `financial: { actusType, currency, notionalMinor, ... }`:
+  - `PAM` (principal at maturity / bullet loan or note), `ANN` (constant annuity amortizing loan),
+    `LAM` (linear amortizer), `UMP` (undefined maturity / callable demand note / owner advance),
+    `CLM` (call money / revolving credit line), `BNDWR` (debt with warrant), `BNDCP` (convertible
+    note on `224110`, or SAFE on `2240` when `valuationBasis` `"post_money"` | `"pre_money"` or
+    `valuationCapMinor` is set; supports `conversionShareClass`, `conversionCapPriceMinor`,
+    `conversionDiscountBps`), `CEG` (credit enhancement guarantee), `CEC` (collateral / security
+    pledge), `FXOUT` (FX forward / swap with `secondaryCurrency`, `secondaryNotionalMinor`,
+    `fxSettlementMode`), and `RBF` (revenue-based financing with `holdbackBps`, `feeRatePpb`).
+- Role symmetry sets the ACTUS role automatically: `obligorRole: "self"` produces `RPL`
+  (liability / borrower), while `holderRole: "self"` produces `RPA` (asset / lender), posting to
+  dedicated loan/note accounts rather than `1120` / `2110` trade AR/AP.
+- Accept with `contracts.accept` to initialize the position, execute scheduled accruals, coupons,
+  and redemptions with `contracts.sweep_due` (resuming rate-halted floating resets with
+  `contracts.resume_flow`), and record evidenced position events with `contracts.record_position`:
+  `"disburse"`, `"accrue"`, `"interest_payment"`, `"fee_payment"`, `"redeem"`, `"draw_facility"`,
+  `"repay_facility"`, `"reset_rate"`, `"convert_note"` (full conversion by default, or partial
+  conversion with `amountMinor`), `"pledge_collateral"`, `"release_collateral"`, `"trigger_guarantee"`,
+  `"settle_fx"`, `"record_rbf_holdback"`, `"reconcile_statement"`, and `"mark_performance"`.
+
+### Historical `priced-rights-v1` ownership note
+
+Older books still carrying `priced-rights-v1` contracts remain readable, and `contracts.succeed`
+migrates active V1 agreements forward. For all new setups, use `rights-v2` `governance` and
+`financial` clauses as shown in the nine current ownership recipes. If an older ownership family
+cannot be represented, preserve the documents and report the gap rather than inventing an invoice or
+silently changing the agreement. The profile and financial-account procedures above remain current.
 
 ### Cash contributions without new units
 
@@ -346,7 +432,9 @@ recipes for the legal form under `ownership`. The rules that matter:
 - The quantities come from formation documents (the certificate, stock purchase agreements,
   operating agreement) or facts supplied by the founder. Missing quantities remain an ownership
   gap in the brief; request the missing evidence in the final message.
-- Stock options, option pools and tax elections (83(b)) are not modeled; say so.
+- On legacy `priced-rights-v1` contracts, stock options, option pools, and 83(b) elections are not
+  modeled; use `rights-v2` `governance` clauses (`option_pool`, `option_grant`,
+  `restricted_stock` with `requires83bElection`) above instead.
 
 `business {action: "get"}` returns, under `ownership`, the equity heading and the ownership
 reports that apply to the business's legal form.

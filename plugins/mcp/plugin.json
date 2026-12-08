@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "economico",
-  "version": "2.0.1",
-  "description": "The finance function for founders, run by your own agent: contracts, invoices, bills and revenue recognition in exact double-entry books on Economico.",
+  "version": "2.1.0",
+  "description": "The custom ERP you build with your agent: contracts, invoices, bills and revenue on a general ledger in Economico.",
   "author": {
     "name": "Economico",
     "email": "support@economi.co",

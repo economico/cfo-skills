@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.1.0 (2026-12-08)
+
+- Added the `contract-schedules` skill: recurring customer subscriptions, vendor prepaids, retainers, deferred revenue, prepaid amortization, mid-term amendments and cancellations with inline `rights-v2` contracts and scheduled due sweeps, plus a stateless minor-unit proration calculator (`scripts/prorate.mjs`) to verify every schedule exactly.
+- Moved contract guidance to unified `rights-v2` contracts: `manage-sales`, `manage-vendors`, `product-economics` and `integrate-product` now create, sweep, record, amend (`amend_preview`, `contracts.amend_v2`) and inspect contracts through clauses with independent settlement, recognition, tranche, governance and financial-position rules.
+- `setup-company` records ownership, governance and financing as `rights-v2` governance clauses (share classes, issuances, restricted stock, option pools and grants, pro-rata rights, board seats, consents, compliance duties, PTO accrual) and ACTUS financial positions (loans, bonds, guarantees, FX outrights, revenue-based financing); legacy `priced-rights-v1` ownership recipes remain supported for existing books.
+- Standalone claims can be recorded and voided without a contract (`claims.record`, `claims.void`).
+- `economico/references/connect.md` explains claiming a YC offer with a Bookface verification link, and that a verified current-batch YC plan activates without a card.
+
+## 2.0.2 (2026-12-03)
+
+- Listing copy now leads with "the custom ERP you build with your agent" and "an ERP shaped like your business, not your business bent to fit an ERP", and says general ledger instead of double-entry books.
+
 ## 2.0.1 (2026-11-26)
 
 - Simplified plan-billing instructions in `economico/references/connect.md` to saved-card and browser billing flows, and removed machine-payment protocol wording from the skill pack and changelog.

@@ -24,7 +24,7 @@ Google, or an agent chooses AgentID, and approves which businesses this connecti
 access to those businesses, up to the founder's own permissions. The tools you get are
 `businesses`, `catalog`, `commands`, `command_receipt`, `reports`, `export`, `ping`, and one
 read tool per read model (`subjects`, `documents`, `events`, `ledgers`, `parties`, `accounts`,
-`categories`, `tax_codes`, `shared_views`, `business`). Every tool except `businesses` takes a required `business` slug.
+`contracts`, `categories`, `tax_codes`, `shared_views`, `business`). Every tool except `businesses` takes a required `business` slug.
 
 ## AgentID (use your own agent identity)
 
@@ -42,7 +42,7 @@ npm install -g @economico/cli          # Node 24+
 economico login --server https://economi.co --local
 economico businesses list
 economico --business <slug> catalog list
-economico --business <slug> catalog describe --name contracts.record
+economico --business <slug> catalog describe --name contracts.record_v2
 economico --business <slug> commands execute --args @command.json
 economico --business <slug> reports run --kind balance_sheet --currency USD --human
 ```
@@ -95,7 +95,7 @@ poll `status` using that offer. Every business starts Solo; paid offers have no 
 people total, including the owner and read-only members; teammates use reader or bookkeeper
 access. Scoped agents are included and do not count as people. Startup permits unlimited people
 and custom member permissions. A member-limit refusal links the owner to the billing page
-for a plan switch. Existing Startup agreements retain their signed terms. Server-verified YC eligibility determines any concession.
+for a plan switch. Existing Startup agreements retain their signed terms. Server-verified YC eligibility determines any concession: to claim a YC offer, submit the founder's Bookface verification link (`https://www.ycombinator.com/verify/...`) with `business.update { ycVerificationUrl }`, then re-read `business` until `ycVerified: true` before requesting the `platform_purchase` `offer` (calling `offer` while verification is still pending returns the standard paid offer). For a verified zero-due current-batch YC offer (`founders_yc_batch` or `team_yc_batch`), `offer` → `accept` → `prepare` activates the plan immediately with no card or payment method required.
 
 Use `pay` with `method: "card"` for a saved card, or follow `browserFallback` for card setup
 and bank confirmation on Economico's billing page. On `prepare`, also give `fundingAccountId`

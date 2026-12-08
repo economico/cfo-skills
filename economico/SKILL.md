@@ -6,9 +6,10 @@ description: "Set up, connect, model a whole business and run the books in Econo
 # Economico
 
 Economico keeps one append-only, hash-chained double-entry history per business.
-Contracts price rights with independent billing, recognition and payment. Billing creates claims;
-registered-account payments settle them. Who pays never changes the right; lifecycle events
-are not extra activities. Use only the founder's authorized source access.
+`rights-v2` contracts declare clauses with independent settlement, recognition, tranche,
+governance, and financial-position rules. Billing creates claims; registered-account payments
+settle them. Who pays never changes the right; lifecycle transitions are not extra clauses. Use
+authorized source access only.
 
 ## Ground rules
 
@@ -62,14 +63,15 @@ Show [the founder views](references/show-the-founder.md) in phases 4–6: inline
 | connect an agent, log in, pick or create a business, run headless | [connect](references/connect.md) |
 | how Economico works, or why something was refused | [how Economico works](references/how-economico-works.md) |
 | design product pricing, reusable plans, patterns or unit economics | [product-economics](../product-economics/SKILL.md) |
-| integrate a product backend over REST or MCP (sign-ups, contracts, usage) | [integrate-product](../integrate-product/SKILL.md) |
-| track sales deals, add customers, bill, email invoices or reconcile Stripe | [manage-sales](../manage-sales/SKILL.md) |
-| evaluate vendors, adopt plans, process email receipts, bills or tool usage | [manage-vendors](../manage-vendors/SKILL.md) |
-| run a hiring pipeline, track candidates and close accepted offers | [hiring](../hiring/SKILL.md) |
-| manage People arrangements, provider payroll runs or named service seats | [manage-people](../manage-people/SKILL.md) |
+| integrate a product backend over REST or MCP | [integrate-product](../integrate-product/SKILL.md) |
+| prorate SaaS deferrals, vendor prepaids, upgrades or cancellations | [contract-schedules](../contract-schedules/SKILL.md) |
+| run sales deals, customers, invoicing or Stripe | [manage-sales](../manage-sales/SKILL.md) |
+| adopt vendor plans, email receipts, bills or usage | [manage-vendors](../manage-vendors/SKILL.md) |
+| run hiring pipelines, candidates and accepted offers | [hiring](../hiring/SKILL.md) |
+| manage People arrangements, payroll runs or seats | [manage-people](../manage-people/SKILL.md) |
 | run a fundraise pipeline, close SAFEs, notes or priced rounds | [fundraise](../fundraise/SKILL.md) |
-| set up company profile, legal entity, cap table, bank accounts, cards or wallets | [setup-company](../setup-company/SKILL.md) |
-| set goals, KPIs, OKRs, V2MOMs, quotas, operating plans or custom views | [plan-and-track](../plan-and-track/SKILL.md) |
+| set up company, entity, cap table, banks, cards or wallets | [setup-company](../setup-company/SKILL.md) |
+| set goals, KPIs, OKRs, quotas, operating plans or views | [plan-and-track](../plan-and-track/SKILL.md) |
 | write and publish a monthly investor update | [investor-update](../investor-update/SKILL.md) |
 | record payments, reimbursements, transfers or corrections | [payments](references/payments.md) |
 | choose the account for a cost or revenue line | [accounts](references/accounts.md) |
@@ -80,6 +82,6 @@ Show [the founder views](references/show-the-founder.md) in phases 4–6: inline
 ## What is not available today
 
 No standing Stripe sync, Economico email listener or bank feed; use your own access.
-No planning scenarios, forecast overlays, stock options, tax returns or filings.
+No planning scenarios, forecast overlays, tax returns or filings.
 Economico moves money or signs only for its own plan the founder buys; it records what
 happened elsewhere and emails customers only when asked.
