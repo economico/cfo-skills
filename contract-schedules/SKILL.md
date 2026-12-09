@@ -19,6 +19,24 @@ in sync without raw `journal.post` deferral workarounds.
 
 ## Choosing the right workflow
 
+- **Ingesting a contract, order form, or uncontracted invoice (`ingestions.start` + `ingestions.resolve`)**:
+  Submit contract/order-form PDFs or text (up to `256 KiB` extracted text for agreements; `64 KiB`
+  for invoices/receipts) via `ingestions.start` in default `propose` mode. The server is strictly
+  offline (never fetches live URLs) and prepares `draft` proposals only:
+  - Matches against a public `vendor_catalog` `rights-v2` plan propose `contracts.adopt` with
+    private business-scoped overrides (negotiated discounts, seats, committed spend) kept strictly
+    inside `BusinessDO`; bespoke agreements fall back to a source-cited `contracts.create` draft.
+  - When an uncontracted recurring invoice returns `needs_information` for an unknown/uncataloged
+    vendor or missing terms, research the vendor's public pricing/ToS (or ask the founder) and
+    supply `startsAt`, `partyBindings`, `clauseOverrides`, `callerSuppliedTerms`, or a governing
+    PDF via `ingestions.resolve`, then review and accept the resulting `draft` explicitly via
+    `contracts.accept` (never auto-accepted).
+- **Adopting a public `rights-v2` vendor plan (`vendor_catalog` + `contracts.adopt`)**:
+  Check `vendor_catalog` first for vendor subscriptions and infrastructure plans. Adopt the
+  matching `rights-v2` plan head with `contracts.adopt` and pass private business-scoped overrides
+  (negotiated discounts, seat counts, committed spend, dates, and expense/ledger mapping) stored
+  exclusively in this business's books (`BusinessDO`). Never adopt or author deprecated
+  `priced-rights-v1` for customers.
 - **Inline `rights-v2` contracts (`documents.receive` + `contracts.create` + `contracts.accept` + `contracts.sweep_due` / `contracts.record_v2`)**:
   Default for customer SaaS prepays, vendor annual/quarterly prepaids, consulting retainers or
   expiring credit tranches, 3-party marketplace splits, preview-locked mid-term upgrades/downgrades
@@ -29,10 +47,12 @@ in sync without raw `journal.post` deferral workarounds.
   effective cutoff date while keeping pre-cutoff open invoices/bills settleable via
   `payments.record` / `payments.allocate` and carrying open credit/capacity lots forward without
   double-billing.
-- **Standalone claims + stateless proration (`scripts/prorate.mjs` + `claims.record` + `journal.post`)**:
-  Reserve `journal.post` strictly for non-contract manual accounting entries or historical opening
-  adjustments where no agreement is being tracked; use `scripts/prorate.mjs` anytime you want an
-  independent exact-minor-unit schedule preview or tie-out check.
+- **Standalone claims + exact proration (`claims.record` + `journal.post`)**:
+  Use `claims.record` directly for confident one-off uncontracted spot invoices/receipts where no
+  ongoing agreement exists (or override to a `rights-v2` contract if the founder actually wants a
+  contract). Reserve `journal.post` strictly for non-contract manual accounting entries or
+  historical opening adjustments; work the schedule by the integer rules in
+  `references/proration-and-deferrals.md` for an independent tie-out check.
 
 ## The native `rights-v2` loop
 
@@ -74,15 +94,10 @@ activate it with `contracts.accept`:
 | **Inspect contract state** | `contracts {action: "overview"}` | Returns clauses, resolved parties, tranches, ACTUS positions, ledger mappings, decomposed rail costs, governance state, graph links, `scheduleDue` cursor, and ledger lines. |
 | **Reclassify accounting mapping** | `contracts.reclassify_mapping` | Updates prospective recognition (`expenseFunction` or revenue/expense account) or atomically transfers open bridge balances without faking a legal contract amendment. |
 
-### 4. Independent schedule check with `scripts/prorate.mjs` and report tie-out
+### 4. Independent schedule check and report tie-out
 
-You can cross-check any multi-period schedule, mid-term upgrade, or cancellation in exact `bigint`
-minor units with `scripts/prorate.mjs`:
-
-```sh
-node skills/economico-skills/contract-schedules/scripts/prorate.mjs schedule \
-  --start 2026-01-01 --end 2026-12-31 --total 1200000 --method monthly
-```
+Cross-check any multi-period schedule, mid-term upgrade, or cancellation with the integer rules in
+[proration and deferrals](references/proration-and-deferrals.md#how-the-amounts-are-computed).
 
 Run `reports` with `aging`, `activity_claims`, `balance_sheet`, `income_statement`, `balances`,
 `mapped_trial_balance`, `revenue_summary`, `saas_metrics`, and `party_contract_values` as of the

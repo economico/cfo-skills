@@ -38,19 +38,19 @@ the tool.
 
 ## Where the usage is
 
-Ask for the narrowest access that works, and use the business's own credentials. Never store a key.
+Ask for the narrowest access that works. The founder pulls the data with their own access and hands you the result; never ask for, read or store a key or token.
 
 | Vendor | Source | Access |
 |---|---|---|
 | GitHub | billing usage API (`/organizations/{org}/settings/billing/usage`, `/usage/summary`), metered CSV reports | organization owner or billing manager, "Administration" read |
-| OpenAI API | Administration API: `/v1/organization/usage/*` for quantities, `/v1/organization/costs` | Admin API key with `api.usage.read`; ChatGPT has a separate surface |
-| Anthropic API | Admin API: `/v1/organizations/usage_report/messages`, `/v1/organizations/cost_report` | Admin API key; each way of buying has its own surface |
-| Cursor | Admin API, per member usage events | team admin key; the docs conflict on which plans have it |
-| Vercel | FOCUS charges, `GET /v1/billing/charges`, daily | team token, Pro or above |
-| AWS | CUR 2.0 through Data Exports, delivered to the business's own S3 bucket | the business's IAM credentials |
+| OpenAI API | Administration API: `/v1/organization/usage/*` for quantities, `/v1/organization/costs` | Admin access with `api.usage.read`, run by the founder; ChatGPT has a separate surface |
+| Anthropic API | Admin API: `/v1/organizations/usage_report/messages`, `/v1/organizations/cost_report` | Admin access, run by the founder; each way of buying has its own surface |
+| Cursor | Admin API, per member usage events | team admin access; the docs conflict on which plans have it |
+| Vercel | FOCUS charges, `GET /v1/billing/charges`, daily | team admin access, Pro or above |
+| AWS | CUR 2.0 through Data Exports, delivered to the business's own S3 bucket | the business's IAM access |
 | Google Workspace | Directory API `users` (`lastLoginTime`), License Manager | admin read; it gives use, not cost |
-| Slack | `team.billableInfo`, active per member | Owner or Admin token |
-| Notion | `List users` counts seats but not activity; last active is Enterprise only | integration token |
+| Slack | `team.billableInfo`, active per member | Owner or Admin access |
+| Notion | `List users` counts seats but not activity; last active is Enterprise only | integration access |
 
 For anything else, look for an admin usage page or API, and take an export from the founder if
 there's no API. With no usage source, card spend and sign-in logs tell part of it: say "no sign-in

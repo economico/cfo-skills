@@ -321,6 +321,62 @@ with evidence; otherwise model the agreement by hand from the invoice's seller a
 Another version may cover those evidenced facts. Nothing about the business is published to the
 vendor catalog automatically.
 
+## Contract ingestion, uncontracted invoices, and `ingestions.resolve`
+
+Submit vendor contracts, order forms, invoices, and receipts through `ingestions.start` (default
+`propose` mode retains and inspects the source without posting financial entries). The ingestion
+server is **strictly offline** — it never fetches live URLs from documents or callers.
+
+1. **Submit the PDF or text via `ingestions.start`:**
+   - Pass inline UTF-8 text/Markdown, an already-retained `documents.receive` document (`kind: "source_document"`),
+     or file upload metadata (PDF up to 10 MiB).
+   - Extracted-text bounds: `agreement`-classified PDFs and documents support up to **`256 KiB`**
+     of section-indexed extracted text; invoices and receipts remain bounded at **`64 KiB`**.
+   - Every extracted number, date, and commercial term is span-verified against the committed
+     extraction; omitted or ambiguous terms stay listed in `unknowns` / `missing` and are never
+     guessed.
+2. **Contract / order-form ingestion (`agreement` → `draft`):**
+   - **Public-catalog sensing (`contracts.adopt` draft):** When an uploaded agreement matches a
+     public `vendor_catalog` `rights-v2` plan structure and varies only on commercial deltas
+     (negotiated discount, seat count, committed spend, term length), ingestion proposes
+     `contracts.adopt` referencing the public catalog CID with **private business-scoped overrides**
+     stored strictly inside this business's books (`BusinessDO`) — never published back to the
+     shared catalog.
+   - **Bespoke agreement fallback (`contracts.create` draft):** When the agreement structure does
+     not fit a public `rights-v2` plan, ingestion synthesizes a source-cited bespoke `rights-v2`
+     `contracts.create` draft. Free-text/PDF amendment parsing (`contracts.amend_v2`) is not part
+     of automatic ingestion; model amendments explicitly after review.
+3. **Uncontracted invoice and receipt routing:**
+   - **Confident one-off spot purchase (`one_off_purchase`):** When the evidence shows a genuine
+     one-off purchase (hardware, travel, filing fee, conference ticket) with no ongoing agreement,
+     ingestion proposes `claims.record` directly (listing expense-account classification in
+     `missing` only if unknown), citing the source document, party, currency, exact minor-unit
+     amount, due date if stated, and balanced expense/tax `counterLines`. Settle cash or card
+     movement separately via `payments.record`. If the founder actually wants a contract for that
+     purchase, override the one-off proposal and adopt (`contracts.adopt`) or create
+     (`contracts.create`) a `rights-v2` draft instead.
+   - **Recurring or ongoing spend + `vendor_catalog` match:** Ingestion returns
+     `needs_information` proposing `contracts.adopt`, listing adoption-owned gaps in `missing`.
+   - **Recurring or ongoing spend + unknown / uncataloged vendor:** Ingestion returns
+     `needs_information` with an invoice-observed `rights-v2` draft, explicitly listing unprinted
+     terms (notice window, termination, auto-renewal, governing agreement) in `missing`.
+4. **Resolve `needs_information` with agent-driven research via `ingestions.resolve`:**
+   - Because ingestion runs offline, when `needs_information` flags an unknown vendor or missing
+     terms, **you** research the vendor's public pricing/ToS (or ask the founder for the signed
+     agreement or missing details).
+   - Call `ingestions.resolve` with `expectedProposalRevision` and the resolved inputs:
+     `startsAt`, `partyBindings`, `clauseOverrides`, `callerSuppliedTerms`, or a governing PDF
+     (and `expenseTargets` / `invoiceChoices` when revising an invoice expense proposal).
+   - Caller-supplied facts keep distinct `caller_supplied_terms` provenance separate from
+     source-text spans, and all resolved business terms stay strictly inside `BusinessDO` with
+     zero automatic promotion to the public vendor catalog.
+5. **Review and accept explicitly (never auto-accepted):**
+   - Ingestion prepares **`draft` proposals only** — it never auto-executes `contracts.accept`.
+   - Confirm the seller entity, start date, negotiated overrides, account classification, and any
+     remaining `missing` / `unknowns` items with the founder (or verify authorized acceptance
+     evidence), then execute the draft command and call `contracts.accept` explicitly (or pass
+     `acceptance` on `contracts.adopt` only with explicit authority).
+
 ## Model an agreement by hand
 
 Use one `rights-v2` contract per real agreement (`contracts.create` inline, or `templates.create`

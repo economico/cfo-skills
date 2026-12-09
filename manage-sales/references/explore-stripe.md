@@ -11,10 +11,8 @@ Use whatever the founder grants, read-only:
 
 - the Stripe MCP server, if the founder connected it to your host. It can also write: call only
   its read tools;
-- the Stripe CLI after the founder runs `stripe login`, or with a restricted read-only key the
-  founder puts in the `STRIPE_API_KEY` environment variable. Never type, paste or echo a key
-  into a command yourself: command lines end up in shell history, process lists and
-  transcripts;
+- the Stripe CLI after the founder runs `stripe login` themselves. Never ask for, read, type, paste
+  or echo a Stripe key: command lines end up in shell history, process lists and transcripts;
 - an export the founder drops in the workspace (CSV or JSON).
 
 Never create, update or refund anything in Stripe. If only test mode is available, say so: test

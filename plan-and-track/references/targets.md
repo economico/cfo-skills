@@ -163,7 +163,8 @@ mechanics in [business system](../../economico/references/pipelines.md#the-pipel
 
 ## Starter measure recipes
 
-Nothing is seeded into a business's books. Read [starter measure recipes](measure-recipes.md) for
+Nothing is seeded into a business's books. Read the starter measure recipes (MCP resource
+`skill://plan-and-track/references/measure-recipes.md`) for
 the 22 tested SQL measure definitions (pursuits, sales bookings, MRR/ARR, cash, burn, runway,
 headcount, per-person quotas, dynamic spend budgets, payroll % of ARR, and key-account revenue).
 Adopt only what the founder needs, adjust currency and pipeline keys to the business's books,
