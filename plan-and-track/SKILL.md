@@ -29,7 +29,7 @@ never posts to a ledger; progress always comes from the books and open pipelines
 
 - [Targets and measures](references/targets.md) — measure SQL rules, proposed-first convention,
   dynamic budgets, pace/coverage formulas, plan-vs-actual report
-- [Starter measure recipes](references/measure-recipes.md) — 22 tested SQL measure definitions
+- Starter measure recipes (MCP resource `skill://plan-and-track/references/measure-recipes.md`) — 22 tested SQL measure definitions
   (pipeline, bookings, MRR/ARR, burn, runway, headcount, quotas, dynamic budgets)
 - [Business views](references/business-views.md) — weighted pipeline report, founder data platform
   views, cross-function map and business shapes

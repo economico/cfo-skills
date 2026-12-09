@@ -37,6 +37,14 @@ For explanatory sources, references, notes, renditions and corrected association
 - `externalId` is how you find it again: `documents {action: "list", kind: "source_document",
   external_id: "email:render:INV-2026-06-0042"}`.
 - Uploading a document records nothing by itself: no terms, no acceptance, no money.
+- To inspect and extract a contract, order form, invoice, or receipt into a draft proposal, submit
+  the file or text with `ingestions.start` (default `propose` mode; up to `256 KiB` extracted text
+  for `agreement` documents and `64 KiB` for invoices/receipts). The ingestion server runs
+  strictly offline and never fetches live URLs. When an uncontracted recurring invoice returns
+  `needs_information`, research the vendor's public pricing/ToS or ask the founder, supply missing
+  terms (`startsAt`, `partyBindings`, `clauseOverrides`, `callerSuppliedTerms`, or a governing PDF)
+  via `ingestions.resolve` (which keeps `caller_supplied_terms` provenance distinct from
+  source-text spans), and accept any resulting `draft` explicitly via `contracts.accept`.
 
 For an email, store the attachment if the invoice is a PDF; otherwise store a text rendering with
 the headers that identify it (From, Date, Subject, Message-ID) followed by the body.

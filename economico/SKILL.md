@@ -66,7 +66,7 @@ Show [the founder views](references/show-the-founder.md) in phases 4–6: inline
 | integrate a product backend over REST or MCP | [integrate-product](../integrate-product/SKILL.md) |
 | prorate SaaS deferrals, vendor prepaids, upgrades or cancellations | [contract-schedules](../contract-schedules/SKILL.md) |
 | run sales deals, customers, invoicing or Stripe | [manage-sales](../manage-sales/SKILL.md) |
-| adopt vendor plans, email receipts, bills or usage | [manage-vendors](../manage-vendors/SKILL.md) |
+| ingest contracts, adopt vendor plans, receipts or bills | [manage-vendors](../manage-vendors/SKILL.md) |
 | run hiring pipelines, candidates and accepted offers | [hiring](../hiring/SKILL.md) |
 | manage People arrangements, payroll runs or seats | [manage-people](../manage-people/SKILL.md) |
 | run a fundraise pipeline, close SAFEs, notes or priced rounds | [fundraise](../fundraise/SKILL.md) |

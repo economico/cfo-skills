@@ -18,6 +18,11 @@ and settleable, and can transition onto `rights-v2` from an effective cutoff dat
   `rights-v2` definition (`parties` role bindings and `clauses`). For one-off or custom deals,
   inline the `definition` directly in `contracts.create` without saving a template or separate
   activity definitions first.
+- **Vendor catalog adoption:** `vendor_catalog` discovers public `rights-v2` vendor plans;
+  `contracts.adopt` adopts a plan into a `rights-v2` draft with private business-scoped overrides
+  (discounts, seat counts, committed spend, dates, ledger/account mapping) stored exclusively in
+  this business's books (`BusinessDO`). Never adopt or author deprecated `priced-rights-v1` for
+  customers.
 - **Contract:** `contracts.create` binds a `rights-v2` definition (or `templateDocumentId`) to
   real parties (`party`, `party_set`, `holders_of`, `organ`, `seat` role bindings), `startsAt`,
   optional `endsAt`, `autoExecute`, and contract-graph links (`governedByContractIds`,
@@ -25,8 +30,9 @@ and settleable, and can transition onto `rights-v2` from an effective cutoff dat
   (`unitKind`: `currency`, `usage`, `credit`, `right`, `share`, `other`) open automatically.
 - **Lifecycle:** `contracts.accept`, `contracts.cancel`, and `contracts.terminate` are evidenced
   state changes. `contracts.accept` activates the contract and materializes any governance seats,
-  share classes, consent rules, or ACTUS financial positions. Cancellation or termination never
-  pays a refund by itself; open claims remain collectable or payable.
+  share classes, consent rules, or ACTUS financial positions; acceptance always requires explicit
+  authority (never auto-accept a legal contract). Cancellation or termination never pays a refund
+  by itself; open claims remain collectable or payable.
 - **Economic execution (`contracts.sweep_due`, `contracts.record_v2`, `contracts.resume_flow`):**
   - `contracts.sweep_due` executes due `in_advance` / `in_arrears` billing claims, ratable
     recognition/amortization slices, ACTUS accruals/coupons/redemptions, governance vesting ticks,
@@ -51,12 +57,23 @@ and settleable, and can transition onto `rights-v2` from an effective cutoff dat
     contract amendment — recognition/function changes apply prospectively, while bridge changes
     atomically transfer open tranche carrying balances.
 - **Claim:** a named receivable (`1120`) or payable (`2110`). Commercial billing produces a claim;
-  investments, owner funding, and ACTUS positions use their own dedicated accounts and claims.
+  genuine one-off uncontracted spot invoices/receipts can be recorded directly with `claims.record`
+  backed by a source document without inventing a contract. Investments, owner funding, and ACTUS
+  positions use their own dedicated accounts and claims.
 - **Payment:** `payments.record` (and `payments.process` when a payment provider fee applies)
   identifies money, its registered account, counterparty, and claim allocations. It contains no
   clause or pricing input; account ownership decides who funded it.
-- **Document & Reports:** immutable source bytes or generated statements, with provenance to the
-  command and event. **Reports** and `contracts {action: "overview"}` /
+- **Document, Intake & Reports:** `documents.receive` stores immutable source bytes;
+  `ingestions.start` retains and inspects source documents in `propose` mode by default (up to
+  `256 KiB` extracted text for agreements, `64 KiB` for invoices/receipts) on a strictly offline
+  server that never fetches live URLs. Agreements matching a public `vendor_catalog` `rights-v2`
+  plan propose a `contracts.adopt` draft with private business-scoped overrides kept strictly
+  inside `BusinessDO`; bespoke agreements fall back to a source-cited `contracts.create` draft.
+  Uncontracted one-off invoices/receipts propose `claims.record` directly (overridable to a
+  contract if wanted), while recurring uncontracted invoices return `needs_information` so the
+  agent can research unknown vendors' public pricing/ToS or ask the founder and supply missing
+  terms (`startsAt`, `partyBindings`, `clauseOverrides`, `callerSuppliedTerms`, or a governing PDF)
+  via `ingestions.resolve`. **Reports** and `contracts {action: "overview"}` /
   `contracts {action: "entitlements"}` derive live state, balances, and claims from recorded facts.
 
 ## The envelope

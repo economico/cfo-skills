@@ -1,9 +1,24 @@
 # Proration and deferrals: worked examples
 
-Every example below uses USD minor units (cents, 2 decimals) and exact outputs from
-`scripts/prorate.mjs`. Check `catalog {action: "describe", name: "claims.record"}`,
+Every example below uses USD minor units (cents, 2 decimals) and exact integer arithmetic
+(see "How the amounts are computed"). Check `catalog {action: "describe", name: "claims.record"}`,
 `payments.record` and `journal.post`, and confirm party IDs, bank account IDs and functional
 currency before writing.
+
+## How the amounts are computed
+
+Use integers only (minor units, no floating point):
+
+1. Split the term into calendar-month buckets; the first and last may be partial. A bucket's
+   recognition posts on its last day.
+2. Weight each bucket: `daily` weights it by its days; `monthly` by `days / days in that month`
+   (a full month is 1), scaled to integers with the least common multiple of the month lengths.
+3. Each bucket gets `floor(total x weight / sum of weights)`. Hand the leftover minor units out one
+   at a time to the buckets with the largest fractional remainder, the later bucket winning ties.
+4. A mid-term change spreads its delta (`(new total - old total) x remaining days / total days`
+   for `daily`, or the invoiced amount) over the months from the effective date by the same rule.
+   The unamortized old balance plus the delta is spread over those months.
+5. Check conservation: the periods sum to the total, and the deferred balance ends at `"0"`.
 
 ## 1. Annual SaaS prepay (customer deferred revenue)
 
@@ -30,11 +45,6 @@ currency before writing.
 Retain the returned `documentId` (below: `<doc_acme_order>`).
 
 ### Compute the schedule
-
-```sh
-node skills/economico-skills/contract-schedules/scripts/prorate.mjs schedule \
-  --start 2026-01-01 --end 2026-12-31 --total 1200000 --method daily
-```
 
 | Month | Window | Days | `daily` (`actual/actual`) | Cumul. (`daily`) | Remaining `2150` (`daily`) | `monthly` equal |
 |---|---|---:|---:|---:|---:|---:|
@@ -156,11 +166,6 @@ months), billed `2026-03-16` as `V-9042` and paid from `operating-bank` on `2026
 classifies to `5310` (`general_and_administrative`). For production cloud hosting use `5210` with
 `cost_of_revenue`; for production inference use `5220` with `cost_of_revenue`.
 
-```sh
-node skills/economico-skills/contract-schedules/scripts/prorate.mjs schedule \
-  --start 2026-03-16 --end 2027-03-15 --total 360000 --method daily
-```
-
 | Month | Days | `daily` (`actual/actual`) | Remaining `1150` (`daily`) | `monthly` (partial first/last) | Remaining `1150` (`monthly`) |
 |---|---:|---:|---:|---:|---:|
 | `2026-03` (`03-16`..`03-31`) | 16 | `15781` | `344219` | `15484` | `344516` |
@@ -252,12 +257,6 @@ Amortize March (`16` days) on `2026-03-31`:
 `"600000"` in `2150`. Effective `2026-07-01`, Acme signs an expansion addendum adding 5 seats for
 $3,000.00 (`"300000"`) covering `2026-07-01`..`2026-12-31`, invoiced as `INV-2026-045`.
 
-```sh
-node skills/economico-skills/contract-schedules/scripts/prorate.mjs amend \
-  --start 2026-01-01 --end 2026-12-31 --effective 2026-07-01 \
-  --old-total 1200000 --delta 300000 --already-recognized 600000 --method monthly
-```
-
 Outputs:
 - `deltaMinor`: `"300000"` → `deltaPeriods`: `"50000"` per month for `2026-07`..`2026-12`.
 - `unamortizedOldMinor`: `"600000"`, `revisedRemainingMinor`: `"900000"` → `revisedPeriods`:
@@ -278,17 +277,11 @@ Post:
 through `2026-06-30`), the annualized rate upgrades to `"1800000"` effective `2026-07-16` (`169`
 remaining days out of `365`):
 
-```sh
-node skills/economico-skills/contract-schedules/scripts/prorate.mjs amend \
-  --start 2026-01-01 --end 2026-12-31 --effective 2026-07-16 \
-  --old-total 1200000 --new-total 1800000 --already-recognized 595068 --method daily
-```
-
 - Computed `deltaMinor`: `"277808"` (`(1800000 - 1200000) * 169 / 365`, exact `bigint`).
 - `deltaPeriods`: `2026-07` (16 days) `"26301"`, `2026-08` `"50959"`, `2026-09` `"49315"`,
   `2026-10` `"50959"`, `2026-11` `"49315"`, `2026-12` `"50959"` (sum `"277808"`).
-- Always prefer the invoice's stated `--delta` when an invoice states an explicit prorated charge;
-  use `--new-total` when calculating the proration itself.
+- Always prefer the invoice's stated delta when an invoice states an explicit prorated charge;
+  use the new annualized total when calculating the proration itself.
 
 ## 4. Mid-term cancellation / credit memo
 
@@ -297,12 +290,6 @@ node skills/economico-skills/contract-schedules/scripts/prorate.mjs amend \
 (`"496438"`), leaving `"703562"` in `2150`. Acme cancels effective `2026-06-16` (last day of
 service `2026-06-15`: 166 earned days, 199 unearned days) and receives a credit memo / refund for
 unearned service.
-
-```sh
-node skills/economico-skills/contract-schedules/scripts/prorate.mjs cancel \
-  --start 2026-01-01 --end 2026-12-31 --cancel 2026-06-16 \
-  --total 1200000 --already-recognized 496438 --method daily
-```
 
 Outputs:
 - `earnedDays`: `166`, `unearnedDays`: `199` (`166 + 199 = 365`).
