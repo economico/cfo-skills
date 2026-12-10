@@ -21,7 +21,7 @@ record and its evidence with the founder rather than silently changing the date.
 | Question | Read | Expect |
 |---|---|---|
 | Is every contract live? | `subjects {action: "list", type: "contract"}` | Customer and vendor contracts `active`; none left `draft` unless the founder is still negotiating |
-| Is the price book right? | `subjects {action: "list", type: "template"}` | Saved reusable `rights-v2` templates (or legacy `plan: "on_sale"` templates) match the brief |
+| Is the price book right? | `subjects {action: "list", type: "template"}` | Saved reusable `rights-v2` templates match the brief, each with `definition.plan` (`on_sale` or `off_sale`) as evidenced |
 | What is a contract's live state? | `contracts {action: "overview", contract_id}` | Clauses, resolved parties, tranches, ACTUS positions, ledger mappings, decomposed rail costs, governance terms/seats/consents, graph links, `scheduleDue`, and ledger lines |
 | What are a party's equity/seat/duty entitlements? | `contracts {action: "entitlements", party_id}` | Live share holdings, option grants, board/observer seats, cohort memberships, side-letter overrides, compliance duties, PTO balances, and protective-consent findings |
 | Does actual service match the agreement? | `contracts {action: "overview", contract_id}` and `ledgers` footprint/statement reads | Evidenced `contracts.sweep_due` / `contracts.record_v2` postings and tranche draws match the requested period; no inferred fulfillment |

@@ -446,38 +446,39 @@ documents in place of its synthetic ones:
 
 1. Store the certificate of incorporation and each signed stock purchase agreement
    (`documents.receive`), and create one party per founder (`categories: ["founder"]`).
-2. **Authorize the class once**, on a charter contract evidenced by the certificate: the
-   authorized share count from the certificate, on an `issued_instrument` ledger.
-3. **One contract per founder** from one purchase template, the founder's shares, par and price
-   as term overrides. Bind every founder's contract to the charter's share ledger (its id is in
-   the charter contract's `state.ledgers`), so all purchases draw on one authorization; an
-   unbound contract gets its own empty ledger and the grant is refused.
-4. **The subscription** exercises the ownership right with `issue_units`. Its money
-   consideration creates one investment receivable; `capitalAllocation` splits the evidenced
-   par amount into share capital (3100) and the premium into paid-in capital (3110). Set
-   `restricted: true` for the grant. Record the actual bank funding independently with
-   `payments.record`, allocated to that claim. Issuance does not prove payment.
-5. **Vesting** uses `vest_units` period consequences of that same right: a one-year cliff
-   followed by a monthly schedule. `grantConsequence` names the original issuance; it must
-   identify exactly one grant. Give both schedules `serviceEvidence: "elapsed_time"` only
-   when the agreement authorizes vesting through elapsed service. Bind each fixed tranche to
-   its evidenced term: `quantity: "term:cliffQuantity"` for the cliff and
-   `quantity: "term:monthlyQuantity"` for monthly vesting, with each founder's quantities in
-   contract term overrides. A `fact:` quantity needs a new observation every period and keeps
-   future vesting contingent even with elapsed service. When the grant is not a multiple of the monthly tranche, the period
-   that leaves less than a full tranche vests exactly what remains (1000 at 334 a month vests
-   334, 334, 332), so round the tranche up. Restricted units are outstanding from
-   issuance. The timer records elapsed tranches through the ordinary economic command;
-   `activity_plan` previews them as `fixed`, keeps missing evidence contingent and refuses
-   projected over-vesting. Read that preview before completion: evidenced scheduled tranches
-   must be `fixed`; resolve missing term bindings or report genuine evidence gaps. A manual recording uses the exact period and its final instant,
-   with economic and service evidence, after the due date.
-6. Check with `reports {action: "run", kind: "cap_table"}`: authorized, outstanding, and each
-   founder's quantity, vested and unvested units. Show it to the founder as a table, and repeat that table in the final response.
+2. **Authorize the class once** on a `rights-v2` charter contract evidenced by the certificate:
+   one `share_class` clause with the authorized count and par (`parValueNumerator`/
+   `parValueDenominator` for sub-cent par), accepted on the filing date.
+3. **One contract per founder**, `governedByContractIds: [charterId]`, with one `equity_issuance`
+   clause. Cliff and vesting months vest the shares through continued service alone; when the
+   agreement makes vesting depend on anything else (a milestone, a board certification), do not
+   schedule it, and tell the founder that vesting is not modelled. The clause has
+   `grantType: "restricted_stock"`, `grantUnits`, `cliffMonths`, `vestingMonths`, and
+   `requires83bElection: true` when the agreement calls for one. The clause's `unit.unitCode` is
+   the charter's class; `settlement: { timing: "upfront", amountMinor }` is the evidenced purchase
+   price. Set `partyCategories: { founder: ["founder"] }` and the vesting commencement date as
+   `startsAt`.
+4. **Acceptance issues the shares** (unvested, outstanding from issuance) and creates one
+   investment claim for the price; par goes to share capital (3100) and the rest to paid-in
+   capital (3110). Read the claim with `reports {action: "run", kind: "activity_claims"}` and
+   record the actual bank funding independently with `payments.record`, allocated to that claim.
+   Issuance does not prove payment.
+5. **Vesting is scheduled by the grant**: the cliff tranche, then monthly tranches, recorded by
+   the ledger's timer (`contracts.sweep_due`) on each date. Leave `autoExecute` unset so the timer
+   records them; do not record vesting by hand. Read
+   `reports {action: "run", kind: "activity_plan"}` for each founder's contract over the cliff and
+   the month after it: each tranche must be `fixed`; a `contingent` or `blocked` tranche names
+   what is missing.
+6. **An 83(b) election** that was filed is `contracts.record_governance` with
+   `action: "fulfill_duty"` on that contract, the grant's `clauseKey`, the filing date as
+   `effectiveAt` and the filing as evidence. It posts nothing.
+7. Check with `reports {action: "run", kind: "cap_table"}`: authorized, outstanding, and each
+   founder's quantity, vested and unvested units. Show it to the founder as a table, and repeat
+   that table in the final response.
 
-Shares without vesting use `issue_units` with `restricted: false` and no vesting consequences. Units
-issued for no consideration use an explicit zero price and matching zero consideration, as in
-the single-member LLC below.
+Shares without vesting are an `equity_issuance` with `subscriptions: [{ partyId, units,
+amountMinor }]` and no vesting months. Units issued for no consideration use an explicit zero
+price, as in the single-member LLC below.
 
 ### A single-member LLC
 

@@ -88,8 +88,9 @@ Describe each live command before use. Keep exact amounts and quantities in decl
 units and bind returned immutable document IDs, never pattern IDs or guessed IDs.
 
 **Reusable company plan.** Compose the agreed `rights-v2` clauses and `parties` role bindings with
-`templates.create` (`model: "rights-v2"`). Track whether it is on sale in the brief; don't infer
-that from creating it. To revise a reusable plan, use `templates.replace` (or create a new
+`templates.create` (`model: "rights-v2"`) with `definition.plan` set from the evidence:
+`"on_sale"` when customers can buy it now, `"off_sale"` when it is pre-launch or retired. Don't
+infer that it is on sale from creating it, and say the status in the brief. To revise a reusable plan, use `templates.replace` (or create a new
 template for a distinct offering), preserving existing customer contracts. Read back the saved
 template. Stop here: no customer or contract is required to define the company's offerings.
 

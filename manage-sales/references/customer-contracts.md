@@ -178,7 +178,8 @@ payment.
 
 For recurring revenue metrics (`saas_metrics`, `monthly_metrics`), declare `recurringValue: { interval: "monthly" | "yearly", amountMinor }`
 on fixed recurring `rights-v2` clauses so MRR/ARR reflects contractual recurring value rather than
-observed one-off usage.
+observed one-off usage. Give `recurringValue` and `settlement.amountMinor` the list price, and put a
+customer's discount only in `settlement.concession`; the ledger applies it to both.
 
 Show the founder the accepted agreement (`contracts {action: "overview"}`), commercial claim
 balances/aging, recognized revenue, deferred/unbilled balances, and actual collections.
