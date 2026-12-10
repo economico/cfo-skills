@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.3 (2026-12-10)
+
+- The starter measures are `catalog` recipes of kind `measure`: `plan-and-track` lists them with `catalog {action: "recipes", kind: "measure"}` and fetches one by name, instead of reading an MCP resource for instructions.
+
 ## 2.1.2 (2026-12-10)
 
 - Founders' shares follow the `rights-v2` vesting recipe: cliff and vesting months mean service vesting only, `autoExecute` stays unset so the ledger's timer records each tranche, and milestone or board-certified vesting is not scheduled.
@@ -9,7 +13,7 @@
 
 ## 2.1.1 (2026-12-09)
 
-- Fit the pack to the Claude plugin directory limits: the proration calculator is no longer shipped (`contract-schedules` states its integer rules instead), the changelog keeps releases from 2.0.0, and the starter measure recipes are served over MCP only (`skill://plan-and-track/references/measure-recipes.md`).
+- Fit the pack to the Claude plugin directory limits: the proration calculator is no longer shipped (`contract-schedules` states its integer rules instead), the changelog keeps releases from 2.0.0, and the starter measure recipes are served over MCP only.
 - The Stripe and vendor-usage guidance no longer reads or asks for keys or tokens.
 
 ## 2.1.0 (2026-12-08)
