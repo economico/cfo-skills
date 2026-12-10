@@ -5,8 +5,10 @@ A product plan is a reusable `rights-v2` agreement template (`templates.create` 
 a customer receives. A reusable price book precedes customer contracts and needs neither an
 activated billing integration nor an existing customer. Save complete source-backed plans as
 reusable templates before the first customer or checkout launch, rather than leaving them only in
-the brief. Keep launch status (`on_sale` vs. pre-launch/retired `off_sale`) explicit in the brief;
-do not invent customers, sales, or speculative prices. A monthly platform access clause can be
+the brief. Record each plan's launch status on the template as `definition.plan`: `"on_sale"` for
+a plan customers can buy now, `"off_sale"` for a pre-launch or retired one. A template without
+`plan` is internal and never appears in the price book (`subjects {action: "list", type:
+"template", plan}`). Say the same status in the brief; do not invent customers, sales, or speculative prices. A monthly platform access clause can be
 billed in advance, recognized ratably over the month, and paid later without separate activity
 definitions.
 
@@ -41,7 +43,11 @@ Use `model: "rights-v2"` on `templates.create` and inline `contracts.create` def
   - `settlement`: `{ timing, currency, amountMinor?, rateMinor?, unitsPerPrice?, schedule?, dueDays?, splitLegs? }`
     with `timing`: `"upfront"`, `"in_advance"`, `"in_arrears"`, `"on_activity"`, or `"none"`.
     Declare `recurringValue: { interval: "monthly" | "yearly", amountMinor }` on fixed recurring
-    customer clauses so MRR/ARR reports reflect contractual run rate.
+    customer clauses so MRR/ARR reports reflect contractual run rate. Give it the list price
+    before any discount. A discount (a coupon, launch offer or negotiated percentage) goes only in
+    `settlement.concession` (`basisPoints` or `amountMinor`, optional `startsAt` / `endsAt`), which
+    reduces both the billed amount and `recurringValue`: a discounted `recurringValue` next to a
+    concession takes the discount twice.
   - `ledgerMapping`: `claimAccountCode`, `bridgeAccountCode`, `recognitionAccountCode`,
     `breakageAccountCode`, `product`, `expenseFunction`, `taxCode`, `taxTreatment` (`"inclusive"` |
     `"exclusive"`). Payment method and GL account are not separate clauses.

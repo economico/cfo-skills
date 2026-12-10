@@ -70,8 +70,8 @@ The sources disagree more often than not. Resolve each disagreement explicitly:
 
 - **Code vs Stripe.** The code enforces limits (included usage, seat caps); Stripe holds its
   configured prices. With no Stripe price, use complete prices evidenced in code or published
-  pricing rather than assuming the plan is free. Save prelaunch plans as reusable off-sale
-  templates; no customers or checkout yet does not justify omitting their evidenced terms.
+  pricing rather than assuming the plan is free. Save prelaunch plans as reusable templates
+  with `definition.plan: "off_sale"`; no customers or checkout yet does not justify omitting their evidenced terms.
   A Stripe price with no plan in code is legacy or custom: make it a question at the review.
 - **Stripe vs signed terms.** A signed order form wins over a Stripe price for that customer.
   Stripe is evidence of what was charged, not of what was agreed.

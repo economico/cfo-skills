@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.2 (2026-12-10)
+
+- Founders' shares follow the `rights-v2` vesting recipe: cliff and vesting months mean service vesting only, `autoExecute` stays unset so the ledger's timer records each tranche, and milestone or board-certified vesting is not scheduled.
+- Plans record their sale status as `definition.plan`, so saved plans show in the price book and prelaunch plans stay off sale.
+- `recurringValue` is the list price when a customer has a discount; the discount goes in `settlement.concession` only.
+- A canceled Stripe subscription is ended with `contracts.terminate` right after it is accepted, and periods billed past its end are reported to the founder. A coupon that also discounts usage goes on its own usage clause.
+
 ## 2.1.1 (2026-12-09)
 
 - Fit the pack to the Claude plugin directory limits: the proration calculator is no longer shipped (`contract-schedules` states its integer rules instead), the changelog keeps releases from 2.0.0, and the starter measure recipes are served over MCP only (`skill://plan-and-track/references/measure-recipes.md`).
