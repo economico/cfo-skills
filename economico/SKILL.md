@@ -16,7 +16,7 @@ authorized source access only.
 1. **Never touch a real business to experiment.** Rehearse on a disposable business. Before the
    first write, say which business slug you are writing to and why.
 2. **Describe before you execute.** `catalog {action: "describe", name}` is the schema of record.
-   Fetch recipes via `catalog` (`recipe`); schema wins.
+   `catalog` `recipe`: made-up examples; schema wins.
 3. **Propose, then record.** Discovery produces a written business model the founder reviews.
    Nothing that posts money is recorded until they agree, unless they told you to proceed.
    For setup, ask scope before discovery; the next question round is after the brief is written,

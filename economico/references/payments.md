@@ -29,10 +29,10 @@ an aggregate party balance for claim identity.
   the payment (or the paid receipt's `payment`) in the bill's currency and amount, without
   `cashAmount`: it is recorded in the company's currency at the bill's booking rate, and the
   founder is owed that; the result's `currency` and `amount` say what was recorded, so report
-  those. Never use the card statement's amount. Fetch `founder-card-foreign-bill`
+  those. Never use the card statement's amount. Example: `founder-card-foreign-bill`
   (`catalog {action: "recipe", name: "founder-card-foreign-bill"}`).
   A vendor's refund of such a bill is stated the same way, in the bill's currency with
-  `refundsFundingClaim`, and reduces what the founder is owed at the same rate. Fetch
+  `refundsFundingClaim`, and reduces what the founder is owed at the same rate. Example:
   `founder-card-foreign-refund` (`catalog {action: "recipe", name: "founder-card-foreign-refund"}`).
 - Reimbursement/card-statement payment: use the company bank to settle the returned funding
   claim IDs/components. The counterparty is now the owner/issuer. No second expense is recorded.
@@ -55,7 +55,7 @@ moves no cash. Owner/card advances also retain a separate owner/issuer funding c
 the unapplied portion. Keep the returned funding claim ID and component for reimbursement;
 it belongs to the payment, without an invented vendor agreement. Matching later attributes
 the original funding to the matched service but never creates another reimbursement claim.
-Fetch `founder-payment-before-bill` (`catalog {action: "recipe", name: "founder-payment-before-bill"}`).
+Example: `founder-payment-before-bill` (`catalog {action: "recipe", name: "founder-payment-before-bill"}`).
 
 `payments.transfer` records a movement between two identified company bank/wallet accounts. It
 creates no invoice or service. Every amount lives only in the ledger of its own currency. For an
@@ -156,8 +156,8 @@ fee taxes and cross-currency fees are currently refused. Do not also record the 
   refund, set `refundsFundingClaim` to its original funding claim, use the same account,
   and fully allocate one evidenced refund claim (or the original unapplied advance).
   The returned `recoverableClaim`, when present, is money the reimbursed owner/issuer now
-  owes the company. Record its return to the company bank separately. Fetch the
-  `founder-refund-after-reimbursement` recipe (`catalog {action: "recipe", name: "founder-refund-after-reimbursement"}`).
+  owes the company. Record its return to the company bank separately. Example:
+  `founder-refund-after-reimbursement` (`catalog {action: "recipe", name: "founder-refund-after-reimbursement"}`).
   The refund cannot exceed original funding or offset unrelated debts. Reverse dependent
   refunds before their original payment or later-match corrections, and collections before
   their refund. For an advance later matched to a bill, the refund is limited to what was

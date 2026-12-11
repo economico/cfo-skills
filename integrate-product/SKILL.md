@@ -52,14 +52,14 @@ reviews, use [product-economics](../product-economics/SKILL.md).
      `POST /v1/reports` (`kind: "activity_claims"`), and inspect contract state via
      `contracts {action: "overview"}`.
 
-## References and recipes
+## References and examples
 
 - [Connect (REST & headless auth)](../economico/references/connect.md#rest-for-a-product-backend)
 - [How Economico works](../economico/references/how-economico-works.md) — command envelope,
   idempotency, `rights-v2` clauses, schedules, amendments, refusals
 - [Modeling products](../product-economics/references/modeling-products.md) — reusable templates
   and `rights-v2` clauses & tranches
-- Fetch working command sequences via `catalog {action: "recipe", name}`:
+- Worked examples with made-up data (`catalog {action: "recipe", name}`):
   `customer-monthly-subscription`, `customer-per-seat-subscription`,
   `customer-platform-fee-plus-usage`, `customer-prepaid-credits`,
   `customer-included-usage-overage`

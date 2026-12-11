@@ -6,7 +6,7 @@ description: "Run fundraising in Economico: design and run investor pipelines fo
 # Fundraise
 
 Follow [economico](../economico/SKILL.md) for ground rules (`catalog {action: "describe", name}`
-before executing; fetch recipes via `catalog {action: "recipe", name}`; confirm the target business
+before executing; check payload shapes against worked examples (`catalog {action: "recipe", name}`); confirm the target business
 before writing). For entity formation, founder shares, LLC/project capital accounts and company
 bank accounts, use [setup-company](../setup-company/SKILL.md); for monthly reporting to existing
 investors, use [investor-update](../investor-update/SKILL.md).
@@ -80,7 +80,7 @@ notes about the raise to identify the instrument, stage and investor process:
    for legacy recipes) for conversions, repayments, `contracts {action: "entitlements"}`, and
    `cap_table` verification, and track round targets in [plan-and-track](../plan-and-track/SKILL.md).
 
-## References and recipes
+## References and examples
 
 - Shared foundations in `economico`: [pipelines](../economico/references/pipelines.md),
   [conversation intake](../economico/references/conversation-intake.md),
@@ -88,5 +88,5 @@ notes about the raise to identify the instrument, stage and investor process:
   [verify](../economico/references/verify.md)
 - Cap table, financing commitments & SAFEs:
   [company setup](../setup-company/references/company-setup.md#evidenced-convertible-financing-commitments)
-- Fetch recipes via `catalog {action: "recipe", name}`: `targets-fundraise`, `safe`,
+- Worked examples with made-up data (`catalog {action: "recipe", name}`): `targets-fundraise`, `safe`,
   `financing-commitment`, `financing-conversion-repayment`

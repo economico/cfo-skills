@@ -161,12 +161,12 @@ mechanics in [business system](../../economico/references/pipelines.md#the-pipel
 - **Hiring close (one motion):** record `people.record_arrangement` (wins the hiring pursuit) and
   `people.set_membership` (makes the person count in "people in place") together in one sitting.
 
-## Starter measure recipes
+## Starter measures
 
 Nothing is seeded into a business's books. `catalog {action: "recipes", kind: "measure"}` lists
 22 tested SQL measure definitions (pursuits, sales bookings, MRR/ARR, cash, burn, runway,
 headcount, per-person quotas, dynamic spend budgets, payroll % of ARR, and key-account revenue);
-`catalog {action: "recipe", name}` returns one with its `definition` and `notes` on its limits.
+`catalog {action: "recipe", name}` returns one as data: a `definition` and `notes` on its limits.
 Adopt only what the founder needs, adjust currency (`'USD'` and `"unit": "USD"`) and pipeline keys
 to the business's books, test with `measures {action: "try"}`, and record with `measures.define`.
 
@@ -519,7 +519,7 @@ and say what it needs (the business slug, the schedule, and read access to the b
 ## Plan against actual as a saved custom report
 
 When the founder wants a workspace page or shareable view showing stated plan numbers beside live
-actuals, fetch the `plan-vs-actual` report template (`catalog {action: "recipe", name: "plan-vs-actual"}`). It reads stated
+actuals, start from the `plan-vs-actual` report template (`catalog {action: "recipe", name: "plan-vs-actual"}`). It reads stated
 period values from `target_period_values` (joined with `targets` and `target_labels`) and computes
 live actuals using the exact same SQL queries as the starter measures. Before validating or
 publishing:
@@ -557,9 +557,9 @@ the measure's query and **must stay pinned to the exact measure ID and version e
 when a target is revised to a new measure version or uses a custom measure, update the block SQL and
 its measure parameter and republish the report. `targets read` remains the authoritative read.
 
-## Executable recipes
+## Tested worked examples
 
-Fetch each tested recipe via `catalog {action: "recipe", name}`:
+Tested worked examples, with made-up data (`catalog {action: "recipe", name}`):
 
 - `targets-sales-quarter-quotas` — custom `sales` pipeline,
   three salespeople, won, lost, open and unsized deals, a pipeline target and three per-person

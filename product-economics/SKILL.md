@@ -6,7 +6,7 @@ description: "Design and review SaaS pricing tiers, reusable product plans, righ
 # Product economics and pricing
 
 Follow [economico](../economico/SKILL.md) for ground rules (`catalog {action: "describe", name}`
-before executing; fetch recipes via `catalog {action: "recipe", name}`; confirm the target business
+before executing; check payload shapes against worked examples (`catalog {action: "recipe", name}`); confirm the target business
 before writing). For wiring a product's backend code to Economico's API, use
 [integrate-product](../integrate-product/SKILL.md).
 
@@ -30,7 +30,7 @@ before writing). For wiring a product's backend code to Economico's API, use
    [vendor usage](../manage-vendors/references/vendor-usage.md)). Keep unattributed costs visible;
    never invent allocations.
 
-## References and recipes
+## References and examples
 
 - [Modeling products](references/modeling-products.md) — rights, templates, capacity lots,
   publishing to the vendor catalog
@@ -41,6 +41,6 @@ before writing). For wiring a product's backend code to Economico's API, use
 - Shared foundations in `economico`: [accounts](../economico/references/accounts.md),
   [explore codebase](../economico/references/explore-codebase.md),
   [verify](../economico/references/verify.md), [show the founder](../economico/references/show-the-founder.md)
-- Fetch recipes via `catalog {action: "recipe", name}`: `customer-monthly-subscription`,
+- Worked examples with made-up data (`catalog {action: "recipe", name}`): `customer-monthly-subscription`,
   `customer-annual-prepaid`, `customer-per-seat-subscription`, `customer-platform-fee-plus-usage`,
   `customer-prepaid-credits`, `customer-included-usage-overage`, `customer-consulting-hourly-milestone`

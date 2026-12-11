@@ -38,11 +38,11 @@ bills, contractor invoices and named seats after someone joins, use
    people-in-place goals in [plan-and-track](../plan-and-track/SKILL.md), and hand off payroll,
    EOR/PEO contracts and tool seats to [manage-people](../manage-people/SKILL.md).
 
-## References and recipes
+## References and examples
 
 - Shared foundations in `economico`: [pipelines](../economico/references/pipelines.md),
   [conversation intake](../economico/references/conversation-intake.md),
   [record evidence](../economico/references/record-evidence.md),
   [verify](../economico/references/verify.md)
 - Ongoing payroll and People arrangements: [manage-people](../manage-people/SKILL.md)
-- Fetch the end-to-end hiring recipe via `catalog {action: "recipe", name: "targets-hiring-plan"}`.
+- Worked hiring-plan example: `catalog {action: "recipe", name: "targets-hiring-plan"}`.

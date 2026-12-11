@@ -408,7 +408,7 @@ To change terms mid-term on a `rights-v2` contract, preview with `contracts {act
 `contracts.amend_v2` passing `expectedVersion` and `expectedPreviewHash`. To fix an expense account
 or `expenseFunction` (or transfer open `1150` balances) without amending legal terms, use
 `contracts.reclassify_mapping`. To move an active legacy `priced-rights-v1` vendor contract onto
-`rights-v2`, use `contracts.succeed`. Fetch `vendor-monthly-subscription` (`catalog {action: "recipe", name: "vendor-monthly-subscription"}`)
+`rights-v2`, use `contracts.succeed`. See `vendor-monthly-subscription` (`catalog {action: "recipe", name: "vendor-monthly-subscription"}`)
 for a monthly subscription example, noting that legacy `priced-rights-v1` conventions apply only to
 existing V1 contracts.
 
@@ -497,7 +497,7 @@ a phase after today: a service period that has not ended is not consumed yet and
 prepaid (a recipe's period-end recognition waits until the period has ended), and a future-dated record blocks every later amendment or correction dated before it
 (a plan change on the next invoice could not be recorded). For
 `contracts.record`, supply that phase's date as `input.effectiveAt`; an envelope `effective_at`
-does not supply this required input field. Follow the validated recipe's phase inputs and read
+does not supply this required input field. Phase inputs the way the validated example does, then read
 back the resulting statements. A bill can precede or follow recognition. An annual payment does not prove twelve months of service:
 retain prepaid value and recognize the evidenced portions under the right's ratable schedule.
 
@@ -535,7 +535,7 @@ service). The rate comes from the shared rate store; when a command answers `mis
 ask for the rate the evidence states and pass it as `exchangeRate`, never a guessed one. See
 [payments](../../economico/references/payments.md) for the gain or loss realized when the bill is paid.
 
-| Evidence-backed situation | Recipe (`catalog {action: "recipe", name}`) |
+| Evidence-backed situation | Worked example (`catalog {action: "recipe", name}`) |
 |---|---|
 | Hosting bill, paid later by bank | `vendor-bill-paid-from-bank` |
 | Delivered API service, receipt already paid by bank | `vendor-receipt-paid-from-bank` |
@@ -690,7 +690,7 @@ If the receipt does not establish who paid, preserve it and the payable rather t
 account. If evidence does not establish consumption, do not recognize the expense just because
 money moved. Verify claims, expense and account/owner balances after recording.
 
-The `vendor-annual-prepay` recipe (`catalog {action: "recipe", name: "vendor-annual-prepay"}`) uses one insurance
+The `vendor-annual-prepay` example (`catalog {action: "recipe", name: "vendor-annual-prepay"}`) uses one insurance
 coverage right, separate billing and bank payment, and explicit equal monthly recognition.
 
 

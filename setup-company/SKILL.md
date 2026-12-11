@@ -6,7 +6,7 @@ description: "Set up a company's profile, legal entity and incorporation, bank a
 # Set up company, accounts and ownership
 
 Follow [economico](../economico/SKILL.md) for ground rules (`catalog {action: "describe", name}`
-before executing; fetch recipes via `catalog {action: "recipe", name}`; confirm the target business
+before executing; check payload shapes against worked examples (`catalog {action: "recipe", name}`); confirm the target business
 before writing). For active fundraising pipelines and closing SAFEs or rounds, see
 [fundraise](../fundraise/SKILL.md).
 
@@ -29,7 +29,7 @@ before writing). For active fundraising pipelines and closing SAFEs or rounds, s
    remain supported for existing books. Read [company setup](references/company-setup.md) before
    recording any legal identity, financial account, governance, or ownership fact.
 
-## References and recipes
+## References and examples
 
 - [Company setup](references/company-setup.md) — profile, financial accounts, cards/wallets, legal
   identity, founders' shares, LLC/project ownership, draws, distributions and allocations
@@ -37,6 +37,6 @@ before writing). For active fundraising pipelines and closing SAFEs or rounds, s
   [payments](../economico/references/payments.md),
   [indicative currency](../economico/references/indicative-currency.md),
   [evidence](../economico/references/evidence.md), [verify](../economico/references/verify.md)
-- Fetch recipes via `catalog {action: "recipe", name}`: `corporation-founders`,
+- Worked examples with made-up data (`catalog {action: "recipe", name}`): `corporation-founders`,
   `single-member-llc`, `llc-members`, `project-owner`, `owner-cash-contribution`,
   `capital-distribution`, `safe`, `financing-commitment`, `financing-conversion-repayment`

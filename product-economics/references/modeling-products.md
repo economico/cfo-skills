@@ -124,7 +124,7 @@ publishes.
 
 ## Recipes
 
-Fetch validated service examples with `catalog {action: "recipe", name}` (or list all with
+Validated service examples with made-up data, from `catalog {action: "recipe", name}` (or list all with
 `catalog {action: "recipes"}`): `customer-monthly-subscription`, `customer-annual-prepaid`,
 `customer-consulting-hourly-milestone`, `customer-per-seat-subscription`,
 `customer-platform-fee-plus-usage`, `customer-prepaid-credits`,

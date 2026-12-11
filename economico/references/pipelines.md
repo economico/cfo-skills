@@ -48,8 +48,8 @@ own stage list. Each definition is a content-addressed versioned document
 opened under; `pipelines.archive` stops new pursuits without disturbing open ones.
 
 Estimates never post to the books; a pursuit is won only when the agreement or People arrangement
-it was for is accepted. Fetch `customer-pipeline-to-contract` (`catalog {action: "recipe", name:
-"customer-pipeline-to-contract"}`) to replay the contract path.
+it was for is accepted. The `customer-pipeline-to-contract` example (`catalog {action: "recipe", name:
+"customer-pipeline-to-contract"}`) shows the contract path.
 
 1. Record the prospect as a party as soon as there is a real conversation, with no `categories`:
    it is not a customer, vendor, investor or worker until an agreement or arrangement says so. The
@@ -89,12 +89,13 @@ it was for is accepted. Fetch `customer-pipeline-to-contract` (`catalog {action:
      `contracts.record_position` `disburse` for ACTUS loan/note disbursements, or
      `contracts.record_governance` for governance actions; legacy `priced-rights-v1` recipes use
      `contracts.record` on `exercise`), and ensure the party has `investor` via `parties.update`.
-     See [fundraise](../../fundraise/SKILL.md) and `catalog {action: "recipe", name: "targets-fundraise"}`.
+     See [fundraise](../../fundraise/SKILL.md) and the `targets-fundraise` example
+     (`catalog {action: "recipe", name: "targets-fundraise"}`).
    - **Hiring close (one motion):** on a pipeline whose `settlementKinds` includes
      `people_arrangement`, record both `people.record_arrangement` and `people.set_membership` in
      one sitting (linking explicitly with `opportunities.link` when a person has multiple open
-     pursuits). See [hiring](../../hiring/SKILL.md) and `catalog {action: "recipe", name:
-     "targets-hiring-plan"}`.
+     pursuits). See [hiring](../../hiring/SKILL.md) and the `targets-hiring-plan` example
+     (`catalog {action: "recipe", name: "targets-hiring-plan"}`).
 5. A pursuit that dies without an agreement gets `opportunities.lose` with the founder's `reason`.
 6. A renewal or expansion is its own opportunity with `kind` `renewal` or `expansion` and the
    `predecessorContractId` of the agreement it extends, opened before the renewal is recorded.

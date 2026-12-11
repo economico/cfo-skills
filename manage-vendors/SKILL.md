@@ -6,7 +6,7 @@ description: "Run procurement and vendor spend in Economico: track vendor purcha
 # Manage vendors and procurement
 
 Follow [economico](../economico/SKILL.md) for ground rules (`catalog {action: "describe", name}`
-before executing; fetch recipes via `catalog {action: "recipe", name}`; confirm the target business
+before executing; check payload shapes against worked examples (`catalog {action: "recipe", name}`); confirm the target business
 before writing). Economico's own plan contract is already in the books — never model or import an
 Economico invoice; pay one that is owed via [payments](../economico/references/payments.md).
 
@@ -54,7 +54,7 @@ Economico invoice; pay one that is owed via [payments](../economico/references/p
    workflow, so when a founder wants monthly or quarterly vendor/category spend budgets or burn
    caps, track them as live `at_most` targets in [plan-and-track](../plan-and-track/SKILL.md).
 
-## References and recipes
+## References and examples
 
 - [Vendor contracts](references/vendor-contracts.md) — adopt-first, hand-modeling, tax, corrections, voids
 - [GitHub Actions](references/github-actions.md) — amount vs. metered minutes and `invoice_overlap`
@@ -65,7 +65,7 @@ Economico invoice; pay one that is owed via [payments](../economico/references/p
   [conversation intake](../economico/references/conversation-intake.md),
   [accounts](../economico/references/accounts.md), [payments](../economico/references/payments.md),
   [evidence](../economico/references/evidence.md), [verify](../economico/references/verify.md)
-- Fetch recipes via `catalog {action: "recipe", name}`: `vendor-monthly-subscription`,
+- Worked examples with made-up data (`catalog {action: "recipe", name}`): `vendor-monthly-subscription`,
   `vendor-annual-prepay`, `vendor-bill-paid-from-bank`, `vendor-receipt-paid-from-bank`,
   `vendor-receipt-company-card`, `founder-paid-expense`, `founder-card-foreign-bill`,
   `founder-card-foreign-refund`, `founder-payment-before-bill`, `founder-refund-after-reimbursement`

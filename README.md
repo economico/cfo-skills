@@ -84,7 +84,7 @@ Stripe and email access are separate connections you authorize in your agent.
 ## Versions
 
 Releases are tagged `vX.Y.Z` and described in [CHANGELOG.md](./CHANGELOG.md). A major version
-removes or renames a skill; a minor one adds a skill, a reference or a recipe; a patch fixes
+removes or renames a skill; a minor one adds a skill or a reference; a patch fixes
 wording.
 
 This repository is published from Economico's own repository, where the skills are developed and
