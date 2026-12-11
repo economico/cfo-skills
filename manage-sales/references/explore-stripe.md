@@ -94,6 +94,6 @@ There is no shortcut that records only payouts: a payout is a net sum across man
 recording it alone leaves every invoice open in receivables, and recording the fee against the
 bank as well takes it off cash twice. Cash at the bank then equals the payouts, and the Stripe
 balance account returns to zero after each payout.
-`stripe-gross-net-payout` (`catalog {action: "recipe", name: "stripe-gross-net-payout"}`) is the whole sequence, tested: two
+`stripe-gross-net-payout` (`catalog {action: "recipe", name: "stripe-gross-net-payout"}`) is a tested worked example: two
 charges at gross, their fees and one payout of the net. A payout larger than the balance is
 not refused: the Stripe balance account goes negative, which shows the missing receipt.

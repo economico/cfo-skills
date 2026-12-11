@@ -6,7 +6,7 @@ description: "Run the customer and sales loop in Economico: design and run sales
 # Manage sales and customers
 
 Follow [economico](../economico/SKILL.md) for ground rules (`catalog {action: "describe", name}`
-before executing; fetch recipes via `catalog {action: "recipe", name}`; confirm the target business
+before executing; check payload shapes against worked examples (`catalog {action: "recipe", name}`); confirm the target business
 before writing; never invent figures).
 
 ## 1. Research the sales motion and recommend the pipeline
@@ -64,7 +64,7 @@ vs quotes/invoices), and mailbox/notes to identify the sales motion:
    MRR/revenue targets for self-serve motions — recorded proposed-first and confirmed before
    activating.
 
-## References and recipes
+## References and examples
 
 - [Customer contracts](references/customer-contracts.md) — bespoke drafts, acceptance, billing,
   invoicing, email delivery, reminders, amendments and consulting
@@ -73,7 +73,7 @@ vs quotes/invoices), and mailbox/notes to identify the sales motion:
   [conversation intake](../economico/references/conversation-intake.md),
   [payments](../economico/references/payments.md), [evidence](../economico/references/evidence.md),
   [verify](../economico/references/verify.md)
-- Fetch recipes via `catalog {action: "recipe", name}`: `customer-pipeline-to-contract`,
+- Worked examples with made-up data (`catalog {action: "recipe", name}`): `customer-pipeline-to-contract`,
   `targets-sales-quarter-quotas`, `customer-monthly-subscription`, `customer-annual-prepaid`,
   `customer-per-seat-subscription`, `customer-consulting-hourly-milestone`,
   `customer-platform-fee-plus-usage`, `customer-prepaid-credits`,

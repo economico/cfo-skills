@@ -1,12 +1,16 @@
 # Changelog
 
+## 2.1.4 (2026-12-10)
+
+- Skills describe `catalog` recipes as worked examples with made-up data to check payload shapes against; each skill keeps its own steps and rules.
+
 ## 2.1.3 (2026-12-10)
 
-- The starter measures are `catalog` recipes of kind `measure`: `plan-and-track` lists them with `catalog {action: "recipes", kind: "measure"}` and fetches one by name, instead of reading an MCP resource for instructions.
+- The starter measures are `catalog` recipes of kind `measure`: `plan-and-track` lists them with `catalog {action: "recipes", kind: "measure"}` instead of an MCP resource.
 
 ## 2.1.2 (2026-12-10)
 
-- Founders' shares follow the `rights-v2` vesting recipe: cliff and vesting months mean service vesting only, `autoExecute` stays unset so the ledger's timer records each tranche, and milestone or board-certified vesting is not scheduled.
+- Founders' shares use `rights-v2` service vesting: cliff and vesting months mean service vesting only, `autoExecute` stays unset so the ledger's timer records each tranche, and milestone or board-certified vesting is not scheduled.
 - Plans record their sale status as `definition.plan`, so saved plans show in the price book and prelaunch plans stay off sale.
 - `recurringValue` is the list price when a customer has a discount; the discount goes in `settlement.concession` only.
 - A canceled Stripe subscription is ended with `contracts.terminate` right after it is accepted, and periods billed past its end are reported to the founder. A coupon that also discounts usage goes on its own usage clause.
@@ -36,6 +40,6 @@
 
 - Split the monolithic `economico` skill into 11 focused, action-oriented business-function skills (`economico`, `manage-sales`, `product-economics`, `integrate-product`, `manage-vendors`, `hiring`, `manage-people`, `fundraise`, `setup-company`, `plan-and-track`, and self-contained `investor-update`) alongside the 5 preserved slash-command shortcuts (`add-customer`, `send-invoice`, `record-payment`, `record-receipts`, `record-vendor-invoice`), served uniformly via Skills over MCP (`/mcp`) and this plugin.
 - Moved shared primitives (`pipelines` and `conversation-intake`, alongside `payments`, `accounts`, `evidence`, `verify`, and `show-the-founder`) into `economico` core so business-function skills reuse them without duplication, and split GitHub Actions and Stripe balance-fee runbooks into dedicated references under `manage-vendors`.
-- Moved the 32 replayable JSON command recipes and 2 starter report templates out of the skill directories so agents fetch them on demand through MCP `catalog {action: "recipes"|"recipe"}`, keeping every skill well under Claude Code's 400 KB per-skill and 100 KB per-file scanned-skill limits.
+- Moved the 32 worked JSON examples and 2 starter report templates out of the skill directories into MCP `catalog {action: "recipes"|"recipe"}`, keeping every skill well under Claude Code's 400 KB per-skill and 100 KB per-file scanned-skill limits.
 
 Earlier releases are in this repository's git history.

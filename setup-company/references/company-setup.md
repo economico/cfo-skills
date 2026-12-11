@@ -4,7 +4,7 @@ The minimum a model needs from the company itself: a profile, the accounts money
 and (when there are owners and investors) the ownership contracts. Legal identity was recorded at
 signup; change it only with the owner and the filing in hand.
 
-Fetch `capital-distribution` (`catalog {action: "recipe", name: "capital-distribution"}`) for an evidenced return of
+The `capital-distribution` example (`catalog {action: "recipe", name: "capital-distribution"}`) shows an evidenced return of
 an existing holder's capital. The approved `capital_distribution` exercise creates a
 payable; record the bank payment separately against that claim. Select the holder's actual
 capital account and retain both authorization and bank evidence. This does not allocate
@@ -324,8 +324,8 @@ silently changing the agreement. The profile and financial-account procedures ab
 
 ### Cash contributions without new units
 
-Follow `owner-cash-contribution` (`catalog {action: "recipe", name: "owner-cash-contribution"}`), replacing its synthetic
-evidence with the actual authorization and deposit. When the source explicitly authorizes an owner capital contribution but specifies no new share
+Compare with the `owner-cash-contribution` example (`catalog {action: "recipe", name: "owner-cash-contribution"}`), using the actual
+authorization and deposit as evidence, not its synthetic evidence. When the source explicitly authorizes an owner capital contribution but specifies no new share
 issuance, use an ownership right with `direction: "provide"`, a priced money amount and
 explicit `classification.capitalAccount` (other contributions use 3120). Declare an exercise
 consequence `capital_contribution` with matching money consideration; no units ledger or
@@ -337,7 +337,7 @@ Do not treat an unexplained deposit or a loan as a contribution, and do not inve
 
 ### Evidenced convertible financing commitments
 
-Fetch `financing-commitment` (`catalog {action: "recipe", name: "financing-commitment"}`) when the signed instrument
+The `financing-commitment` example (`catalog {action: "recipe", name: "financing-commitment"}`) fits when the signed instrument
 establishes an unconditional funding obligation, or economic evidence proves its funding
 condition was satisfied. Declare a financing right and a `financing_commitment` exercise with
 matching monetary consideration. Its monetary classification has no capital, revenue, expense
@@ -348,8 +348,8 @@ for an equity subscription, an unevidenced promise, or an ordinary trade invoice
 
 The claim report identifies funding receivable 1120 and financing debt 2240 separately.
 They share a claim ID, so preserve the full component and choose by direction; never use
-claim ID alone. Follow `financing-conversion-repayment` (`catalog {action: "recipe", name: "financing-conversion-repayment"}`)
-for an evidenced debt-to-equity exercise and a separate bank repayment of the remainder.
+claim ID alone. The `financing-conversion-repayment` example (`catalog {action: "recipe", name: "financing-conversion-repayment"}`)
+shows an evidenced debt-to-equity exercise and a separate bank repayment of the remainder.
 Use the actual agreed equity account and unit quantity if stated; do not invent shares.
 `cap_table` includes recognized outstanding financing, even before funding, under its original
 agreement. Funding cash and unconverted debt are different balances. Frozen
@@ -384,14 +384,14 @@ membership units. Read `capital_accounts` to verify capital and undistributed ea
 and the income statement to confirm no second revenue or expense. Distributing cash is a
 separate approved distribution right and independent payment. Schema 12 is required.
 
-The `safe` recipe (`catalog {action: "recipe", name: "safe"}`) uses a priced financing right, evidenced purchase
+The `safe` example (`catalog {action: "recipe", name: "safe"}`) uses a priced financing right, evidenced purchase
 conditions, and independent bank funding. It preserves the financing liability without
 inventing shares, equity, revenue or a commercial invoice. Its evidence is explicitly synthetic;
 replace it with the signed instrument and actual bank record.
 
 ### Member draws and year-end allocation
 
-Follow `llc-members` (`catalog {action: "recipe", name: "llc-members"}`) for two subscriptions to one operating agreement,
+The `llc-members` example (`catalog {action: "recipe", name: "llc-members"}`) shows two subscriptions to one operating agreement,
 independent funding, a separate customer agreement and approved owner draws. The `owner_draw`
 exercise creates a distribution payable and drawing balance; pay the identified claim separately.
 At year end record the evidenced allocation amount and `completeThrough`, then close accumulated
@@ -401,7 +401,7 @@ and allocation evidence. Draws do not recognize expenses or redeem membership un
 
 ### A project owner without issued units
 
-Follow `project-owner` (`catalog {action: "recipe", name: "project-owner"}`) for capital contributions, repayable advances,
+The `project-owner` example (`catalog {action: "recipe", name: "project-owner"}`) shows capital contributions, repayable advances,
 owner-paid supplier costs contributed to capital, draws and loss allocation. Its vendor receipt
 is explicitly synthetic; replace the supplier and evidence with the real source. The vendor
 purchase remains a separate agreement. Convert the identified owner funding claim to capital
@@ -441,8 +441,8 @@ reports that apply to the business's legal form.
 
 ### Founders' shares in a corporation
 
-Follow `corporation-founders` (`catalog {action: "recipe", name: "corporation-founders"}`), with the founders' own
-documents in place of its synthetic ones:
+Check shapes against the `corporation-founders` example (`catalog {action: "recipe", name: "corporation-founders"}`),
+with the founders' own documents in place of its synthetic ones:
 
 1. Store the certificate of incorporation and each signed stock purchase agreement
    (`documents.receive`), and create one party per founder (`categories: ["founder"]`).
@@ -483,8 +483,8 @@ price, as in the single-member LLC below.
 ### A single-member LLC
 
 The common case for a solo founder (a Delaware LLC from Stripe Atlas, for example): one member
-holds the whole company, often issued for no capital at all. Follow
-`single-member-llc` (`catalog {action: "recipe", name: "single-member-llc"}`):
+holds the whole company, often issued for no capital at all. Its worked example is
+`single-member-llc` (`catalog {action: "recipe", name: "single-member-llc"}`). Steps:
 
 1. Store the formation evidence (the certificate of formation, the operating agreement, or the
    formation service's confirmation) and set the legal form with `business.change_legal_form`
@@ -510,7 +510,7 @@ holds the whole company, often issued for no capital at all. Follow
 
 The same shape, one party and one contract per holder, with the recipe `business get` names:
 
-| Holder | Recipe (`catalog {action: "recipe", name}`) |
+| Holder | Worked example (`catalog {action: "recipe", name}`) |
 |---|---|
 | A SAFE, held as financing until it converts | `safe` |
 | An LLC's or partnership's members: capital, draws, year-end allocation | `llc-members` |
@@ -521,6 +521,6 @@ through `profit_allocation` with explicit profit/loss treatment and each owner's
 allocation amount, so `capital_accounts` reconciles the remaining undistributed result. The ledger refuses an allocation larger
 than the profit or loss not yet allocated.
 
-Discover each priced-right consequence in `catalog` before adapting the validated recipes.
+Discover each priced-right consequence in `catalog` before adapting the validated examples.
 
 For a priced share subscription with evidenced par and premium amounts, the `issue_units` consequence accepts `capitalAllocation: {shareCapital: "term:parAmount", sharePremium: "term:premiumAmount"}`. Bind both amounts from the agreement in the same currency as the subscription price; they must sum exactly to the consideration. Use share-capital classification. Do not infer par from an ownership percentage or record another subscription to represent premium. Funding remains an independent payment against the single investment claim.

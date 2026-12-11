@@ -51,7 +51,7 @@ you will store under 10 MiB, and send anything beyond a small file over REST or 
 
 ## How it was paid decides the recipe
 
-| The message says | It is | Recipe (`catalog {action: "recipe", name}`) |
+| The message says | It is | Worked example (`catalog {action: "recipe", name}`) |
 |---|---|---|
 | "We charged your Visa/Mastercard ending 4242" and 4242 is a company card | Card expense, nothing owed to the vendor | `vendor-receipt-company-card` |
 | "Paid", "auto-debit", "ACH debit" from the company bank | Expense and payment in one occurrence | `vendor-receipt-paid-from-bank` |

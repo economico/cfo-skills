@@ -183,7 +183,7 @@ customer's discount only in `settlement.concession`; the ledger applies it to bo
 
 Show the founder the accepted agreement (`contracts {action: "overview"}`), commercial claim
 balances/aging, recognized revenue, deferred/unbilled balances, and actual collections.
-Validate customer workflows against `customer-monthly-subscription`, `customer-annual-prepaid`,
+Check customer contract payload shapes against the examples `customer-monthly-subscription`, `customer-annual-prepaid`,
 `customer-per-seat-subscription`, and `customer-consulting-hourly-milestone` (`catalog {action: "recipe", name}`),
-remembering that older `priced-rights-v1` recipes are historical fixtures for pre-V2 books while
+remembering that older `priced-rights-v1` examples are historical fixtures for pre-V2 books while
 new work authors `rights-v2`.
