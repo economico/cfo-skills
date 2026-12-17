@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2.0 (2026-12-17)
+
+- A first session defaults to a fast first record: a verified record and a live statement in minutes, with the full `business-model.md` brief kept for a full setup.
+- Founders who bill on Stripe connect the live read-only Stripe App first (`stripe_status`, then `stripe_preview` and `stripe_sync`, or `economico stripe connect|status|sync`); reading Stripe directly is the fallback.
+- A paid vendor receipt on an unscheduled `rights-v2` clause is one `receipts.record` with its billing flow and same-time payment; `ingestions` proposes bills, receipts and full credits against existing `rights-v2` contracts, and reversal takes back executed `rights-v2` flows and tranche events.
+
 ## 2.1.4 (2026-12-10)
 
 - Skills describe `catalog` recipes as worked examples with made-up data to check payload shapes against; each skill keeps its own steps and rules.
@@ -28,18 +34,4 @@
 - Standalone claims can be recorded and voided without a contract (`claims.record`, `claims.void`).
 - `economico/references/connect.md` explains claiming a YC offer with a Bookface verification link, and that a verified current-batch YC plan activates without a card.
 
-## 2.0.2 (2026-12-03)
-
-- Listing copy now leads with "the custom ERP you build with your agent" and "an ERP shaped like your business, not your business bent to fit an ERP", and says general ledger instead of double-entry books.
-
-## 2.0.1 (2026-11-26)
-
-- Simplified plan-billing instructions in `economico/references/connect.md` to saved-card and browser billing flows, and removed machine-payment protocol wording from the skill pack and changelog.
-
-## 2.0.0 (2026-11-26)
-
-- Split the monolithic `economico` skill into 11 focused, action-oriented business-function skills (`economico`, `manage-sales`, `product-economics`, `integrate-product`, `manage-vendors`, `hiring`, `manage-people`, `fundraise`, `setup-company`, `plan-and-track`, and self-contained `investor-update`) alongside the 5 preserved slash-command shortcuts (`add-customer`, `send-invoice`, `record-payment`, `record-receipts`, `record-vendor-invoice`), served uniformly via Skills over MCP (`/mcp`) and this plugin.
-- Moved shared primitives (`pipelines` and `conversation-intake`, alongside `payments`, `accounts`, `evidence`, `verify`, and `show-the-founder`) into `economico` core so business-function skills reuse them without duplication, and split GitHub Actions and Stripe balance-fee runbooks into dedicated references under `manage-vendors`.
-- Moved the 32 worked JSON examples and 2 starter report templates out of the skill directories into MCP `catalog {action: "recipes"|"recipe"}`, keeping every skill well under Claude Code's 400 KB per-skill and 100 KB per-file scanned-skill limits.
-
-Earlier releases are in this repository's git history.
+Earlier releases are in this repository's git history and its GitHub releases.

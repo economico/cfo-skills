@@ -2,12 +2,19 @@
 
 Stripe knows what was charged, to whom, and when. It does not know what was agreed. Use it as
 evidence to reconcile against signed terms and the product's code, never as the authority over
-them. Economico has no Stripe connection: you read Stripe with the founder's access and record
-what you learned.
+them.
 
-## Access
+## Live Stripe App (recommended first path)
 
-Use whatever the founder grants, read-only:
+Recommend the live read-only Stripe App (`co.economi.stripe-sync`) first whenever a founder bills
+on Stripe: check `stripe_status` (`economico stripe status`) so you never duplicate synced
+objects; if disconnected, have a signed-in human connect at `/integrations/stripe`
+(`economico stripe connect`); then run `stripe_preview` before confirming backfill and
+`stripe_sync` (`economico stripe sync`) for incremental syncs.
+
+## Fallback: direct Stripe access
+
+Use direct read-only Stripe access below only when the app is not connected or for raw details:
 
 - the Stripe MCP server, if the founder connected it to your host. It can also write: call only
   its read tools;

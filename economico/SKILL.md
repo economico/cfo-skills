@@ -1,6 +1,6 @@
 ---
 name: economico
-description: "Set up, connect, model a whole business and run the books in Economico: first-session discovery into a full business model; resume sessions; explain how Economico works (accrual accounting, prepaid plans, recognition, payments, refusals); verify and show the books."
+description: "Set up, connect, get a fast first record or Stripe App sync, model a business, and run the books in Economico: first-session onboarding; resume sessions; explain how Economico works (accrual accounting, prepaid plans, recognition, payments, refusals); verify and show the books."
 ---
 
 # Economico
@@ -13,37 +13,39 @@ authorized source access only.
 
 ## Ground rules
 
-1. **Never touch a real business to experiment.** Rehearse on a disposable business. Before the
-   first write, say which business slug you are writing to and why.
+1. **Never touch a real business to experiment.** Rehearse on a disposable business. State the
+   target business slug and why before the first write.
 2. **Describe before you execute.** `catalog {action: "describe", name}` is the schema of record.
-   `catalog` `recipe`: made-up examples; schema wins.
-3. **Propose, then record.** Discovery produces a written business model the founder reviews.
-   Nothing that posts money is recorded until they agree, unless they told you to proceed.
-   For setup, ask scope before discovery; the next question round is after the brief is written,
-   `model_preview` passes and the model is shown. Keep missing facts as gaps. Ask only decisions,
-   recommendation and reason first, through the host's question tool. Read
-   [asking the founder](references/asking-the-founder.md) immediately before each round.
-4. **Money is a string of minor units.** When reporting, scale exactly once by `10^decimals`,
-   using the ledger's `decimals` from `ledgers {action: "get", ledger_id}`: `"4900"` is $49.00
-   in USD (2 decimals), ¥4,900 in JPY (0). Dates are `YYYY-MM-DD`; instants are UTC with `Z`.
-   Use the founder's stated date; [verify in the business's zone](references/verify.md).
-5. **Preserve supplied IDs exactly.** Copy source IDs into `sourceFactId` and agreement IDs into
-   document `externalId`; never reorder or suffix them. Create IDs only when none were supplied.
-   Store evidence with `documents.receive`; use stable `idempotency_key`s.
-6. **Never invent a number.** Prices, dates and amounts come from code, Stripe, a signed order form
-   or a receipt. Missing facts stay gaps in the brief; request their evidence in the final message.
-7. **Refusals are information.** A refusal names the rule it applied. Read `code` and `message`
-   and fix the input; never change the economics to get around it.
-8. **Report what the books say.** After verification, reread [show the founder](references/show-the-founder.md)
-   right before the final response. Repeat the tables and decisions here; a brief link does not count.
-9. **Model in this session**, without background agents or wakeups. Explicitly user-authorized
-   agent-owned [scheduled capture](references/conversation-intake.md) may continue after chat.
+   `catalog` `recipe`: examples only; schema wins.
+3. **Propose, then record.** Record nothing that posts money until agreed, unless told to proceed.
+   For full setup, ask scope before discovery, then review after `business-model.md` passes
+   `model_preview` and is shown. Keep missing facts as gaps. Ask only decisions (recommendation
+   first) via the host's question tool; read [asking the founder](references/asking-the-founder.md)
+   before each round.
+4. **Money is a minor-unit string.** Scale once by `10^decimals` from
+   `ledgers {action: "get", ledger_id}` (`"4900"` is $49.00 USD, ¥4,900 JPY). Dates are
+   `YYYY-MM-DD`; instants are UTC `Z`. Use the stated date; [verify in the business's zone](references/verify.md).
+5. **Preserve supplied IDs.** Copy source IDs into `sourceFactId` and agreement IDs into document
+   `externalId` unchanged; create IDs only if none exist. Store evidence with `documents.receive`
+   and stable `idempotency_key`s.
+6. **Never invent a number.** Prices, dates and amounts come from code, Stripe, order forms or
+   receipts. Keep missing facts as gaps and request evidence in the final message.
+7. **Refusals are information.** Read `code` and `message` and fix the input; never alter the
+   economics to get around a rule.
+8. **Report what the books say.** Reread [show the founder](references/show-the-founder.md) before
+   the final reply; repeat tables and decisions inline (a brief link does not count).
+9. **Model in this session**, without background agents or wakeups. User-authorized
+   [scheduled capture](references/conversation-intake.md) may continue after chat.
 
-## The one-session run
+## First session: fast first record or full model
 
-For setup, read [first session](references/first-session.md) before discovery or questions.
-Resolve its unanswered scope choices first. If `business-model.md` already exists, read its
-standing answers and gaps, then resume [a later session](references/first-session.md#a-later-session).
+Read [first session](references/first-session.md) first. Default to its
+[fast first record](references/first-session.md#fast-first-record-builder-default) path for a
+real statement in under 5 minutes: if they bill on Stripe, check `stripe_status` and give them
+`https://economi.co/integrations/stripe` (or `economico stripe connect`) to authorize the live
+Stripe App, then `stripe_preview` and `stripe_sync`; otherwise record one evidenced plan,
+contract or bill right away. Use the 6-phase model below for a full `business-model.md` brief,
+or resume [a later session](references/first-session.md#a-later-session).
 
 | # | Phase | Output | Read |
 |---|---|---|---|
@@ -65,7 +67,7 @@ Show [the founder views](references/show-the-founder.md) in phases 4–6: inline
 | design product pricing, reusable plans, patterns or unit economics | [product-economics](../product-economics/SKILL.md) |
 | integrate a product backend over REST or MCP | [integrate-product](../integrate-product/SKILL.md) |
 | prorate SaaS deferrals, vendor prepaids, upgrades or cancellations | [contract-schedules](../contract-schedules/SKILL.md) |
-| run sales deals, customers, invoicing or Stripe | [manage-sales](../manage-sales/SKILL.md) |
+| run sales deals, customers, invoicing or Stripe App sync | [manage-sales](../manage-sales/SKILL.md) |
 | ingest contracts, adopt vendor plans, receipts or bills | [manage-vendors](../manage-vendors/SKILL.md) |
 | run hiring pipelines, candidates and accepted offers | [hiring](../hiring/SKILL.md) |
 | manage People arrangements, payroll runs or seats | [manage-people](../manage-people/SKILL.md) |
@@ -81,7 +83,7 @@ Show [the founder views](references/show-the-founder.md) in phases 4–6: inline
 
 ## What is not available today
 
-No standing Stripe sync, Economico email listener or bank feed; use your own access.
+No Economico email listener or bank feed; use your own access.
 No planning scenarios, forecast overlays, tax returns or filings.
 Economico moves money or signs only for its own plan the founder buys; it records what
 happened elsewhere and emails customers only when asked.

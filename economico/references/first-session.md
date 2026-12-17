@@ -1,35 +1,42 @@
 # First session: model the business in one go
 
-The goal of the first session is a live economic model of the founder's company, built from its
-own evidence: what it sells and at what price, who buys it, what it costs to run and who it pays,
-recorded in Economico so every future invoice, receipt and payment lands on terms that already
-exist. The founder should finish the session able to see their business on one page and in the
-books, with every number traceable to a source.
+Build a live economic model of the founder's company from its own evidence: what it sells and at
+what price, who buys it, what it costs to run and who it pays. Shape the model around what this
+company actually does (never a generic chart of products) and use the session's stated business
+date for the model and dated reads; the host's wall clock does not change that date.
 
-Do not install a generic chart of products. Shape the model around what this company actually
-does. Use the session's stated business date for the model and dated reads; the host's wall
-clock does not change that date.
+## Fast first record (builder default)
 
-The question rounds are scope before discovery, then review after the brief is written,
-`model_preview` passes and the founder has seen the model. During discovery, keep gaps and
-judgments in the brief rather than inserting another question round.
+Do not gate the first record behind a full 6-phase `business-model.md` brief. Get a verified
+record and live statement in under 5 minutes while keeping every ground rule: confirm and state
+the target business slug (`businesses {action: "list"}`) before writing, call
+`catalog {action: "describe", name}` before executing, use `rights-v2`, and never invent numbers.
+
+1. **Bills on Stripe (fastest):** Call `stripe_status` first. If the live read-only Stripe App
+   (`co.economi.stripe-sync`) is disconnected, give the founder the exact link
+   `https://economi.co/integrations/stripe` (or `economico stripe connect`). Once connected, run
+   `stripe_preview`, confirm `syncFrom`, and run `stripe_sync` so subscriptions, invoices,
+   payments, fees and payouts land as `rights-v2` contracts immediately. Keep direct Stripe
+   MCP/CLI/export ([explore Stripe](../../manage-sales/references/explore-stripe.md)) as fallback.
+2. **No Stripe yet:** Read pricing from the repo or take one real customer contract, invoice or
+   vendor bill. Create the party and `rights-v2` template/contract (plus any evidenced payment),
+   then run `reports run income_statement` and `balance_sheet` and link
+   `https://<host>/e/<slug>/app`.
+
+Offer the full 6-phase `business-model.md` run below once the first record is verified.
 
 ## 0. Agree the scope (one round of questions)
 
-First look for `business-model.md` in the founder's repository. If it is there, an earlier
-session wrote it: this is [a later session](#a-later-session), which starts from it.
+For the full run, question rounds are scope before discovery, then review after the brief is
+written, `model_preview` passes and the founder has seen the model. Keep gaps and judgments in the
+brief during discovery rather than inserting another round. If `business-model.md` already exists,
+start at [a later session](#a-later-session).
 
-Read [asking the founder](asking-the-founder.md) before the first question-tool call.
-Extract the scope already settled by the request before composing any questions. A named
-business settles the target; "you can read" a source grants that access. Use those answers
-without reconfirming or offering to narrow them. Ask only the missing choices below. When the
-business and source access are given, the scope round needs only history and recording choices
-that remain unanswered.
-
-Read `businesses {action: "list"}` to verify the target and note which integrations you can reach.
-Do not read Stripe or mail just to find a date for the history question: offer "from today"
-versus "since the evidence begins". Ask the remaining scope questions in one round, then work
-uninterrupted until the review point:
+Read [asking the founder](asking-the-founder.md) before the first question-tool call. Extract
+scope already settled by the request (a named business settles the target; "you can read" grants
+that source) and ask only missing choices. Read `businesses {action: "list"}` to verify the target
+and reachable integrations. Do not read Stripe or mail just to pick a history date: offer "from
+today" versus "since the evidence begins" in one round, then work uninterrupted until review:
 
 | Header | Decision | Usually recommend |
 |---|---|---|
@@ -48,7 +55,7 @@ spawning background agents or scheduling follow-ups.
 | Source | Reference | You come back with |
 |---|---|---|
 | The codebase | [explore-codebase](explore-codebase.md) | What the product does, who pays, the plans and limits enforced in code, the usage the product meters, the billing integration, the services it runs on |
-| Stripe | [explore-stripe](../../manage-sales/references/explore-stripe.md) | Products, prices, active subscriptions and customers, invoices and payouts, fees |
+| Stripe | [explore-stripe](../../manage-sales/references/explore-stripe.md) | Live Stripe App (`stripe_status` / `stripe_preview` / `stripe_sync`) first, or direct fallback for products, prices, subscriptions, customers, invoices, payouts and fees |
 | Email | [explore-email](../../manage-vendors/references/explore-email.md) | Vendors, what each charges and how it is paid, receipts and invoices with their Message-IDs, signed customer agreements |
 
 Also read `business {action: "get"}` and `subjects {action: "list", type: "contract"}`: a business
@@ -159,22 +166,20 @@ session replays instead of duplicating.
    [customer contracts](../../manage-sales/references/customer-contracts.md).
 
 
-Once the contracts are recorded, show them in a message: one table, not one view per command
-(see [show the founder](show-the-founder.md)).
+Once the contracts are recorded, show them in one table ([show the founder](show-the-founder.md)).
 
 If a command is refused, fix the input and retry with a new idempotency key only if the input
-changed. Never loosen the economics to get past a refusal (for example, never drop a `service`
-effect because service evidence is missing: ask for the evidence or record the gap).
+changed. Never loosen the economics to get past a refusal (ask for missing evidence or record the
+gap).
 
 ## 5. Prove
 
-Run the reads in [verify](verify.md) and put the results in the brief under "What the books say
-now": actual revenue and expenses, open receivables and payables, cash per account,
-and who owns the company (`cap_table`, and `capital_accounts` for an LLC, partnership or project).
-Label any MRR/ARR computed from agreement prices as an estimate, not a ledger metric;
-disclose unsupported new-model metric coverage. Every figure should be explainable from rows in the brief. A figure you cannot explain is a
-modeling error; find it before you finish. Show the income statement, the balance sheet, the
-aging and the cap table to the founder as you read them, inline or as text ([show the founder](show-the-founder.md)).
+Run [verify](verify.md) and put the results in the brief under "What the books say now": actual
+revenue and expenses, open receivables and payables, cash per account, and ownership (`cap_table`,
+plus `capital_accounts` for an LLC, partnership or project). Label MRR/ARR computed from agreement
+prices as an estimate, not a ledger metric; disclose unsupported coverage. Every figure must trace
+to the brief; fix any unexplained figure before finishing. Show the income statement, balance
+sheet, aging and cap table inline or as text ([show the founder](show-the-founder.md)).
 
 ## Finish
 
@@ -233,7 +238,6 @@ Say in the final message what you took from the brief and what, if anything, was
 
 ## When the founder has not incorporated
 
-A developer exploring a project can model it before there is a company. Use a business with the
-legal form `project`; everything above works the same. Plans with no customers yet are templates
-with no contracts. Costs are still vendor contracts. When the project incorporates, the business
-incorporates in place (`business.incorporate`, owner-only) and the history carries over.
+A developer can model a project before incorporating using legal form `project`; everything above
+works the same (plans with no customers yet are templates; costs are vendor contracts). When it
+incorporates, `business.incorporate` (owner-only) converts it in place and keeps the history.
