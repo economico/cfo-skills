@@ -360,6 +360,13 @@ server is **strictly offline** — it never fetches live URLs from documents or 
    - **Recurring or ongoing spend + unknown / uncataloged vendor:** Ingestion returns
      `needs_information` with an invoice-observed `rights-v2` draft, explicitly listing unprinted
      terms (notice window, termination, auto-renewal, governing agreement) in `missing`.
+   - **Existing contract (`expenseTargets`):** Name the contract and, for a `rights-v2` contract,
+     the vendor clause's `clauseKey` as `activityKey`. A matching invoice is proposed as
+     `contracts.execute_flow` billing (a clause without a fixed price carries `facts.amount`; a
+     fixed-price clause must match the invoice total), a paid receipt as `receipts.record` and a
+     full vendor credit as `contracts.reverse_economics` (`ingestions.credit_proposal`).
+     Scheduled, tiered, usage-rated, tranche, taxed or externally billed clauses stay
+     `needs_information`; record those by hand.
 4. **Resolve `needs_information` with agent-driven research via `ingestions.resolve`:**
    - Because ingestion runs offline, when `needs_information` flags an unknown vendor or missing
      terms, **you** research the vendor's public pricing/ToS (or ask the founder for the signed
@@ -521,8 +528,11 @@ does not consume the addition's prepaid balance. Do not bill it again when
 `change_quantity.bill` already recorded its bill. For rights billed at a true-up, such as
 GitLab and Notion, recognize the true-up window; recognition by `changeId` is refused.
 
-For a new `rights-v2` paid receipt, create/record the bill (`contracts.record_v2` or `contracts.sweep_due`)
-and settle it at the same instant with `payments.record`. On an existing legacy `priced-rights-v1`
+For a paid receipt on an unscheduled `rights-v2` vendor clause, `receipts.record` takes a
+`contracts.execute_flow` billing (`clauseKey`, `flowKind: "billing"`) and its full same-time
+payment; `ingestions.receipt_proposal` prepares it from a retained receipt. For scheduled
+`rights-v2` billing, record the bill (`contracts.record_v2` or `contracts.sweep_due`) and settle
+it at the same instant with `payments.record`. On an existing legacy `priced-rights-v1`
 contract, a paid receipt can use `receipts.record` for one new billing phase and its full same-time
 payment. Otherwise record billing, read `activity_claims`, then use `payments.record` with the
 returned claim identity. See [payments](../../economico/references/payments.md) for account ownership, reimbursements,
@@ -743,8 +753,11 @@ from a date, amend the contract (`contracts.amend`) instead.
    replacement's claims, revenue or expense and the party's unapplied funds reconcile.
 
 The void takes everything back at each fact's own date, so earlier periods read as if the
-contract never existed. It refuses capacity, ownership, minimum and lifecycle consequences,
-reversals that owe refunds and cross-currency settlements, naming what to undo first.
+contract never existed. On a `rights-v2` contract it takes back executed billing and
+recognition flows, flow reversals and tranche grants, draws, holds and closes. It refuses
+capacity, ownership, minimum and lifecycle consequences, reversals and tranche closes that owe
+refunds, flows posted to a currency ledger that has since closed, and cross-currency
+settlements, naming what to undo first.
 
 ## Set the account bills are paid from
 

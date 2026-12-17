@@ -22,7 +22,8 @@ claude mcp add --transport http economico https://economi.co/mcp
 The host drives OAuth: a browser opens, a person signs in with an emailed one-time code or
 Google, or an agent chooses AgentID, and approves which businesses this connection may reach. Every connection gets full
 access to those businesses, up to the founder's own permissions. The tools you get are
-`businesses`, `catalog`, `commands`, `command_receipt`, `reports`, `export`, `ping`, and one
+`businesses`, `catalog`, `commands`, `command_receipt`, `reports`, `export`, `ping`,
+`stripe_status`, `stripe_preview`, `stripe_sync`, and one
 read tool per read model (`subjects`, `documents`, `events`, `ledgers`, `parties`, `accounts`,
 `contracts`, `categories`, `tax_codes`, `shared_views`, `business`). Every tool except `businesses` takes a required `business` slug.
 
@@ -145,6 +146,15 @@ an owner who chose the Read books preset on the consent screen instead of Owner.
 get` itself is refused but `reports list` works, the grant is Reports only — the narrowest
 preset, with no access to raw book data at all. Ask the founder to reconnect with a wider
 preset, or to widen the membership.
+
+## Connect Stripe (live Stripe App)
+
+For founders billing on Stripe, recommend the live read-only Stripe App (`co.economi.stripe-sync`)
+first: check `stripe_status` (or `economico stripe status`); if disconnected, have a signed-in
+human connect at `/integrations/stripe` (or `economico stripe connect`); preview with
+`stripe_preview` and sync with `stripe_sync` (or `economico stripe sync`). Use direct Stripe
+MCP/CLI/exports ([explore Stripe](../../manage-sales/references/explore-stripe.md)) only as
+fallback.
 
 ## Troubleshooting
 
