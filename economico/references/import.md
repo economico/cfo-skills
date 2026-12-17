@@ -2,11 +2,12 @@
 
 Use this when the founder wants their history in Economico: the books they kept before this
 business was created here (last year's customers, contracts, invoices, receipts, payments).
-History is free: anything you record dated before the business was created comes in as an
-**import**. It does not count toward the monthly events, and it uses the business's one-time
-import allowance instead (1,000 events on Solo, 10,000 on Founders or 50,000 on Startup while that plan is active,
-cumulative). There is nothing to start or finish, and anyone in the company, or their agent, can
-record it.
+History is free within your first 30 days after signup: anything you record dated before the
+business was created comes in as an **import**. It does not count toward the monthly events,
+with unlimited events up to 1 year prior on Solo, 2 years on Founders, or 3 years on Startup
+(during the 14-day free trial, add a payment method on file at $0 to unlock unlimited free
+historical import; Legacy $0 Solo accounts keep their 1,000-event legacy allowance). There is
+nothing to start or finish, and anyone in the company, or their agent, can record it.
 
 ## The procedure
 

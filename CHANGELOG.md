@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.2.1 (2026-12-17)
+
+- The historical import guidance and the Hermes package README follow the current plans.
+
 ## 2.2.0 (2026-12-17)
 
 - A first session defaults to a fast first record: a verified record and a live statement in minutes, with the full `business-model.md` brief kept for a full setup.

@@ -17,7 +17,7 @@ revenue recognition, plus bills and payments, in exact double-entry books.
 
 On first use the host opens Economico's sign-in. Sign in with email or Google,
 create a company or pick an existing one, and approve what the agent may do.
-Free for a single founder on Solo; no card required.
+14-day free trial on every plan; no card required. Solo $10/mo, Founders $29/mo, Startup $79/mo.
 
 ## Safety and disclosure
 
